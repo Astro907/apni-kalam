@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exam seat · Apni Kalam</title>
+  <meta name="description" content="Write your exam by speaking.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="app">
+  <header class="appbar">
+    <a class="logo" href="./"><span class="logo-mark" aria-hidden="true">क</span><span class="logo-word">Apni Kalam</span></a>
+    <div class="appbar-meta">
+      <span id="paper-title" class="appbar-title"></span>
+      <span id="seat-info" class="appbar-sub"></span>
+    </div>
+    <div id="clock" class="clock" aria-hidden="true"></div>
+  </header>
+
+  <main class="stage-wrap">
+    <section id="fatal" class="stage" hidden>
+      <p class="eyebrow">Seat not ready</p>
+      <h1>This seat cannot open</h1>
+      <p id="fatal-text" class="lede"></p>
+      <p><a class="btn" href="exam.html">Prepare the seat again</a></p>
+    </section>
+
+    <section id="setup" class="stage" hidden>
+      <p class="eyebrow">For the invigilator</p>
+      <h1>Prepare this seat</h1>
+      <p class="lede">Type the room code and this seat's number. The student never needs this screen: once the seat is ready, the whole exam happens by voice.</p>
+      <form id="setup-form" class="form-grid" autocomplete="off">
+        <label class="field"><span>Room code</span><input id="setup-room" maxlength="6" required autocapitalize="characters" spellcheck="false" placeholder="6 letters"></label>
+        <label class="field"><span>Seat number</span><input id="setup-seat" type="number" min="1" max="500" required inputmode="numeric"></label>
+        <label class="check wide"><input type="checkbox" id="setup-handsfree"> <span>This student cannot use a keyboard. Turn on hands-free mode: the seat listens whenever the app is quiet.</span></label>
+        <div class="wide"><button class="btn primary big" type="submit">Prepare seat</button></div>
+        <p class="error wide" id="setup-error" role="alert"></p>
+      </form>
+      <p class="note">The browser asks once for the microphone. Allow it now, so the student never meets that question.</p>
+    </section>
+
+    <section id="ready" class="stage" hidden tabindex="-1">
+      <p class="eyebrow" id="ready-room"></p>
+      <h1 id="ready-title"></h1>
+      <p class="lede" id="ready-lede">Put the headphones on the student. Then the student presses <strong>Space</strong>, the long key at the bottom of the keyboard. Everything after that is by voice.</p>
+      <div class="keycap" aria-hidden="true"><span>Space</span></div>
+      <p class="row"><button class="btn primary big" id="ready-start" type="button">Begin</button></p>
+      <p class="error" id="ready-warning" role="alert"></p>
+    </section>
+
+    <section id="talk" class="stage" hidden>
+      <p class="eyebrow" id="talk-step"></p>
+      <h1 id="talk-title"></h1>
+      <div id="talk-detail" class="talk-detail"></div>
+      <div id="talk-yesno" class="row" hidden>
+        <button class="btn primary" type="button" id="talk-yes"><span data-label="yes">Yes</span><kbd>Y</kbd></button>
+        <button class="btn" type="button" id="talk-no"><span data-label="no">No</span><kbd>N</kbd></button>
+      </div>
+      <p id="talk-start" class="row" hidden><button class="btn primary big" type="button" id="intro-start"><span data-label="startExam">Start the exam</span><kbd>Enter</kbd></button></p>
+      <details id="typed-login-wrap" class="fallback" hidden>
+        <summary>Speech not working? The invigilator can type the roll number</summary>
+        <form id="typed-login" class="form-grid" autocomplete="off">
+          <label class="field"><span>Roll number</span><input id="typed-roll" required spellcheck="false"></label>
+          <label class="field"><span>Answer language</span><select id="typed-lang"></select></label>
+          <div class="wide"><button class="btn" type="submit">Log in</button></div>
+          <p class="error wide" id="typed-error" role="alert"></p>
+        </form>
+      </details>
+    </section>
+
+    <section id="gate" class="stage" hidden tabindex="-1">
+      <p class="eyebrow" id="gate-eyebrow"></p>
+      <h1 id="gate-title"></h1>
+      <p class="lede" id="gate-body"></p>
+      <div class="keycap" aria-hidden="true"><span>Space</span></div>
+      <p class="row"><button class="btn primary big" id="gate-start" type="button"><span data-label="continue">Continue</span></button></p>
+    </section>
+
+    <section id="exam" class="exam" hidden>
+      <nav id="q-nav" class="q-nav" aria-label="Questions"></nav>
+
+      <article class="card question" id="q-card">
+        <div class="q-head"><span id="q-number"></span><span id="q-marks" class="chip"></span></div>
+        <p id="q-text" class="q-text"></p>
+      </article>
+
+      <div id="pending" class="pending" role="alert" hidden></div>
+
+      <section class="card answer-card" id="answer-card" aria-label="Answer">
+        <div id="answer" class="answer"></div>
+        <div class="answer-foot"><span id="words"></span><span id="engine"></span></div>
+      </section>
+
+      <div class="controls" aria-label="Commands for helpers. Every command also works by voice.">
+        <button type="button" class="btn" data-cmd="question"><span data-label="question">Read question</span><kbd>Q</kbd></button>
+        <button type="button" class="btn" data-cmd="answer"><span data-label="answer">Read answer</span><kbd>R</kbd></button>
+        <button type="button" class="btn" data-cmd="last"><span data-label="last">Read last line</span><kbd>L</kbd></button>
+        <button type="button" class="btn" data-cmd="delete"><span data-label="delete">Delete last line</span><kbd>⌫</kbd></button>
+        <button type="button" class="btn" data-cmd="paragraph"><span data-label="paragraph">New paragraph</span><kbd>N</kbd></button>
+        <button type="button" class="btn" data-cmd="previous"><span data-label="previous">Previous</span><kbd>←</kbd></button>
+        <button type="button" class="btn" data-cmd="next"><span data-label="next">Next</span><kbd>→</kbd></button>
+        <button type="button" class="btn" data-cmd="time"><span data-label="time">Time left</span><kbd>T</kbd></button>
+        <button type="button" class="btn" data-cmd="call"><span data-label="call">Call invigilator</span><kbd>I</kbd></button>
+        <button type="button" class="btn" data-cmd="screenOff"><span data-label="screenOff">Screen off</span><kbd>C</kbd></button>
+        <button type="button" class="btn" data-cmd="help"><span data-label="help">Help</span><kbd>H</kbd></button>
+        <button type="button" class="btn submit" data-cmd="submit"><span data-label="submit">Submit</span><kbd>S</kbd></button>
+      </div>
+
+      <details class="card tools" id="type-tools">
+        <summary data-label="typeSummary">No microphone? Type instead</summary>
+        <form id="type-form" class="type-form">
+          <label for="type-input" class="sr-only">Type</label>
+          <input id="type-input" autocomplete="off" spellcheck="false">
+          <button class="btn" type="submit" data-label="typeButton">Write</button>
+        </form>
+        <p class="note" data-label="typeNote">Typed lines are marked as typed in the log.</p>
+      </details>
+
+      <details class="card tools">
+        <summary data-label="settings">Settings</summary>
+        <label class="check"><input type="checkbox" id="set-readback"> <span data-label="setReadBack">Read back each line after writing it</span></label>
+        <label class="check"><input type="checkbox" id="set-free"> <span data-label="setFree">Hands-free</span></label>
+        <label class="check"><input type="checkbox" id="set-sr"> <span data-label="setSr">I use my own screen reader</span></label>
+        <label class="check" id="natural-row" hidden><input type="checkbox" id="set-natural"> <span data-label="setNatural">Natural Indian voice from the exam server</span></label>
+        <label class="range"><span data-label="setVoice">Laptop voice</span> <select id="set-voice"></select></label>
+        <label class="range"><span data-label="setRate">Voice speed</span> <input type="range" id="set-rate" min="0.6" max="1.8" step="0.05"></label>
+        <p class="voice-test-row"><button class="btn small" type="button" id="voice-test" data-label="voiceTest">Play a sample</button></p>
+      </details>
+    </section>
+
+    <section id="done" class="stage" hidden>
+      <p class="eyebrow">Apni Kalam</p>
+      <h1 id="done-title"></h1>
+      <p id="done-body" class="lede"></p>
+      <div id="done-code-wrap" class="code-block" hidden>
+        <div id="done-code-label" class="code-label"></div>
+        <div id="done-code" class="vcode"></div>
+      </div>
+      <p class="row"><a id="done-script" class="btn primary" href="./"></a></p>
+    </section>
+  </main>
+
+  <div id="dock" class="dock" hidden>
+    <div class="dock-inner">
+      <p class="caption"><span class="caption-label" data-label="saying">App says</span><span id="caption"></span></p>
+      <div class="listen"><span id="status-dot" class="dot"></span><span id="status"></span><span id="interim" class="interim"></span></div>
+      <button type="button" class="btn speak" id="btn-speak"><span data-label="speak">Speak</span><kbd>Space ×2</kbd></button>
+    </div>
+  </div>
+
+  <div id="curtain" class="curtain" hidden>
+    <p data-label="curtainText">Screen off for privacy. Everything the student says is still being written.</p>
+    <button type="button" class="btn" id="curtain-off"><span data-label="screenOn">Screen on</span><kbd>C</kbd></button>
+  </div>
+  <div id="live" class="sr-only" aria-live="assertive"></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="js/exam.js"></script>
+</body>
+</html>

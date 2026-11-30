@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up an exam room · Apni Kalam</title>
+  <meta name="description" content="Create a voice exam room: your questions, your class list, a code for the seats and a PIN for the invigilator.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="app">
+  <a class="skip" href="#main">Skip to the form</a>
+  <header class="appbar">
+    <a class="logo" href="./"><span class="logo-mark" aria-hidden="true">क</span><span class="logo-word">Apni Kalam</span></a>
+    <div class="appbar-meta">
+      <span class="appbar-title">Set up an exam room</span>
+      <span class="appbar-sub">For teachers and exam cells</span>
+    </div>
+    <span></span>
+  </header>
+
+  <main class="page" id="main">
+    <div class="page-head">
+      <p class="eyebrow">For teachers</p>
+      <h1>Set up an exam room</h1>
+      <p class="lede">About two minutes. You get a room code for the student seats and a PIN for the invigilator's live view.</p>
+    </div>
+
+    <div class="page-grid">
+      <form id="room-form" autocomplete="off" novalidate>
+        <section class="block" aria-labelledby="b1">
+          <div class="block-head"><span class="num">01</span><h2 id="b1">The paper</h2></div>
+          <div class="stack">
+            <div class="form-grid">
+              <label class="field"><span>Title</span><input id="f-title" maxlength="100" placeholder="Class 10 Science, Unit Test 2"></label>
+              <label class="field"><span>Exam length in minutes</span><input id="f-duration" type="number" min="5" max="300" step="1" value="60" inputmode="numeric" required></label>
+            </div>
+            <p id="f-extra" class="live-note" aria-live="polite"></p>
+            <div class="choices" role="radiogroup" aria-label="Which questions">
+              <label class="choice"><input type="radio" name="paper" value="demo" checked><strong>Demo paper</strong><span>Ready-made Class 10 papers: a mixed paper, Science, History, Geography, or a language paper. Good for a first try.</span></label>
+              <label class="choice"><input type="radio" name="paper" value="own"><strong>My own questions</strong><span>Paste them in, one per line, with marks in brackets.</span></label>
+            </div>
+            <label class="field" id="demo-pick"><span>Which demo paper</span>
+              <select id="f-demo">
+              <option value="mixed">Class 10 mixed paper, in any language</option>
+              <option value="science">Science, in any language</option>
+              <option value="history">History, in any language</option>
+              <option value="geography">Geography, in any language</option>
+              <option value="english">English paper, answered in English</option>
+              <option value="hindi">Hindi paper, answered in Hindi</option>
+              <option value="marathi">Marathi paper, answered in Marathi</option>
+              <option value="kannada">Kannada paper, answered in Kannada</option>
+              <option value="tamil">Tamil paper, answered in Tamil</option>
+              </select>
+              <span class="hint">Science, History and Geography are read to each student in their own language, and answered in it. A language paper is answered in its own language: a Kannada student taking the English paper answers in English.</span>
+            </label>
+            <div id="own-paper" class="stack" hidden>
+              <label class="field"><span>Questions, one per line</span>
+                <textarea id="f-paper" rows="8" spellcheck="true" placeholder="1. What is photosynthesis? [3]&#10;2. Name two rivers of India. [2]&#10;3. Explain the water cycle. [5]"></textarea>
+                <span class="hint">Numbering like "1." or "Q2)" is removed. Marks go in brackets: [3] or [3 marks]. Up to 50 questions.</span>
+              </label>
+              <label class="field"><span>Language of these questions</span><select id="f-paper-lang"></select></label>
+              <label class="check"><input type="checkbox" id="f-language-paper"> <span>This is a language paper (an English, Hindi, Marathi, Kannada or Tamil exam, for example). Students answer in the language of these questions, whatever their own language is.</span></label>
+            </div>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="b2">
+          <div class="block-head"><span class="num">02</span><h2 id="b2">The students</h2><span class="optional">Optional</span></div>
+          <div class="stack">
+            <p class="hint">With a class list, each student logs in by saying their roll number, hears their own name, and gets their answer language automatically. Only students on the list can join. Without a list, any roll number can join and each student chooses a language by voice.</p>
+            <label class="field"><span>One student per line: roll number, name, answer language</span>
+              <textarea id="f-roster" rows="6" spellcheck="false" placeholder="R101, Priya Sharma, Hindi&#10;R102, Aman Verma, English&#10;R103, Kavya Raman, Tamil"></textarea>
+              <span class="hint">You can paste straight from a spreadsheet. Languages: English, Hindi, Bengali, Marathi, Tamil, Telugu, Kannada, Malayalam, Gujarati.</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="b3">
+          <div class="block-head"><span class="num">03</span><h2 id="b3">Spoken instructions</h2></div>
+          <div class="stack">
+            <p class="hint">The app explains itself to each student by voice. Hindi and Marathi students hear Hindi, English students hear English. Students answering in any other language hear:</p>
+            <div class="choices" role="radiogroup" aria-label="Instruction language">
+              <label class="choice"><input type="radio" name="ui" value="en" checked><strong>English</strong><span>Instructions, warnings and help in English.</span></label>
+              <label class="choice"><input type="radio" name="ui" value="hi"><strong lang="hi">हिन्दी</strong><span>Instructions, warnings and help in Hindi.</span></label>
+            </div>
+          </div>
+        </section>
+
+        <p class="error" id="form-error" role="alert"></p>
+        <div class="row"><button class="btn primary big" type="submit" id="create">Create the room</button></div>
+      </form>
+
+      <aside class="side">
+        <section class="card" aria-labelledby="open-h">
+          <h2 id="open-h">Already have a room?</h2>
+          <form id="open-form" autocomplete="off">
+            <label class="field"><span>Room code</span><input id="open-room" required maxlength="6" spellcheck="false" autocapitalize="characters"></label>
+            <label class="field"><span>PIN</span><input id="open-pin" required maxlength="6" inputmode="numeric"></label>
+            <button class="btn" type="submit">Open the invigilator view</button>
+          </form>
+        </section>
+        <section class="card" aria-labelledby="need-h">
+          <h2 id="need-h">What each seat needs</h2>
+          <ul class="ticks">
+            <li>A laptop with Chrome or Edge.</li>
+            <li>Headphones with a microphone. The app never plays through a speaker.</li>
+            <li>An internet connection for the browser's speech engine.</li>
+            <li>One invigilator can watch the whole room.</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <script type="module" src="js/teacher.js"></script>
+</body>
+</html>

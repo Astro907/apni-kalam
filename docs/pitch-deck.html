@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Apni Kalam · Pitch deck</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --paper: #f4f0e6; --card: #fbf8f1; --ink: #1e2a1f; --muted: #4f5b4c; --line: #d9d2c0;
+    --accent: #d9893b; --accent-text: #8a4b10; --pine: #1b2b1d; --cream: #efe9d6; --ok: #2f6b3a; --bad: #a3362a;
+    --serif: "Fraunces", "Iowan Old Style", "Palatino", Georgia, serif;
+    --sans: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
+    --deva: "Kohinoor Devanagari", "Noto Sans Devanagari", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1280px; height: 720px; padding: 64px 80px 56px; position: relative; overflow: hidden; break-after: page; display: flex; flex-direction: column; }
+  .slide:last-child { break-after: auto; }
+  .eyebrow { font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-text); font-weight: 600; margin-bottom: 18px; }
+  h1 { font-family: var(--serif); font-weight: 600; font-size: 50px; line-height: 1.08; letter-spacing: -0.01em; max-width: 1050px; }
+  h1 em { font-style: italic; color: var(--accent-text); }
+  .lede { font-size: 22px; line-height: 1.45; color: var(--muted); margin-top: 18px; max-width: 980px; }
+  .body { margin-top: 34px; flex: 1; }
+  .foot { position: absolute; left: 80px; right: 80px; bottom: 26px; display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); letter-spacing: 0.04em; }
+  .src { font-size: 13px; color: var(--muted); margin-top: 14px; line-height: 1.5; }
+  .grid { display: grid; gap: 22px; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+  .card h3 { font-family: var(--serif); font-size: 23px; font-weight: 600; margin-bottom: 8px; line-height: 1.2; }
+  .card p, .card li { font-size: 17px; line-height: 1.45; color: var(--muted); }
+  .card ul { padding-left: 18px; } .card li + li { margin-top: 5px; }
+  .num { font-family: var(--serif); font-size: 58px; font-weight: 600; color: var(--ink); line-height: 1; }
+  .num small { font-size: 26px; color: var(--muted); font-weight: 500; margin-left: 6px; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent-text); margin-bottom: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 17px; }
+  th { text-align: left; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 0 14px 10px 0; border-bottom: 2px solid var(--ink); }
+  td { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.4; }
+  td:first-child { font-weight: 600; width: 23%; }
+  td.us { color: var(--ink); } td.them { color: var(--muted); }
+  table.tight { font-size: 16px; } table.tight td { padding: 9px 14px 9px 0; }
+  /* Title slide */
+  .title { background: var(--pine); color: var(--cream); justify-content: center; }
+  .title .eyebrow { color: var(--accent); }
+  .title h1 { font-size: 96px; color: var(--cream); }
+  .title h1 em { color: var(--accent); }
+  .title .deva { font-family: var(--deva); font-size: 34px; color: var(--accent); margin-top: 6px; }
+  .title .lede { color: #c9cfb4; font-size: 26px; max-width: 900px; margin-top: 34px; }
+  .title .foot { color: #a9b29a; }
+  .pine { background: var(--pine); color: var(--cream); }
+  .pine .eyebrow { color: var(--accent); } .pine h1 { color: var(--cream); } .pine .lede { color: #c9cfb4; }
+  .pine .card { background: #243a29; border-color: #34503a; } .pine .card h3 { color: var(--cream); } .pine .card p, .pine .card li { color: #c9cfb4; }
+  .pine .foot { color: #a9b29a; }
+  .steps { counter-reset: s; flex: 0 0 auto; align-items: stretch; }
+  .steps .card p { font-size: 18px; }
+  .step { position: relative; padding-top: 52px; }
+  .step::before { counter-increment: s; content: counter(s, upper-alpha); position: absolute; top: 20px; left: 24px; font-family: var(--serif); font-weight: 700; font-size: 26px; color: var(--accent-text); }
+  .quote { font-family: var(--serif); font-style: italic; color: var(--ink); }
+  .shot { border-radius: 12px; border: 1px solid var(--line); width: 100%; display: block; }
+  .row { display: flex; gap: 34px; align-items: flex-start; }
+  .pill { display: inline-block; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: 15px; margin: 0 8px 8px 0; color: var(--ink); }
+  .shot-wrap { height: 440px; overflow: hidden; border-radius: 12px; border: 1px solid var(--line); }
+  .shot-wrap img { width: 100%; display: block; }
+  .big-q { font-family: var(--serif); font-size: 34px; line-height: 1.25; margin-top: 28px; max-width: 1000px; }
+  .phase .when { font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide title">
+  <div class="eyebrow">Scaler x Wispr Flow · India Runs on Voice · Inclusive education</div>
+  <h1>Apni <em>Kalam</em></h1>
+  <div class="deva">अपनी कलम · अपने शब्द</div>
+  <p class="lede">A voice exam scribe for blind and motor-impaired students. The student speaks, hears every line read back, and hands in a script nobody can quietly change.</p>
+  <div class="foot"><span>Anshul Pande · github.com/Astro907/apni-kalam</span><span>1</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="eyebrow">01 · The problem</div>
+  <h1>A blind student's exam is written in <em>someone else's hand.</em></h1>
+  <p class="lede">The rules allow a scribe and extra time. In practice the student finds the scribe, the scribe often knows less than the student, and nobody can check that the paper says what the student said.</p>
+  <div class="body grid g3">
+    <div class="card"><span class="tag">FINDING ONE</span><h3>Left to the student</h3><p>Tamil Nadu pays a scribe ₹300 for a school exam and ₹100 for a college exam, and too few come forward. Colleges set their own rules.</p></div>
+    <div class="card"><span class="tag">WHO WRITES</span><h3>Often less qualified</h3><p>Qualification rules push students toward younger scribes. One Class 10 student wrote an exam through a Class 7 scribe.</p></div>
+    <div class="card"><span class="tag">WHAT GETS WRITTEN</span><h3>Cannot be checked</h3><p>A misheard word, a skipped line or a changed answer goes unnoticed by the student, and the marks follow the paper.</p></div>
+  </div>
+  <p class="src">Sources: The Statesman, The News Minute, The Tribune, IDR (links in the README).</p>
+  <div class="foot"><span>Apni Kalam</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="eyebrow">02 · Who uses it, and how many</div>
+  <h1>The people who cannot write their own answers by hand.</h1>
+  <div class="body grid g3">
+    <div class="card"><div class="num">50.3<small>lakh</small></div><p style="margin-top:10px">people in India with a seeing disability (Census 2011)</p></div>
+    <div class="card"><div class="num">54.4<small>lakh</small></div><p style="margin-top:10px">people with a movement disability, including those who cannot hold a pen (Census 2011)</p></div>
+    <div class="card"><div class="num">21.5<small>lakh</small></div><p style="margin-top:10px">children with special needs enrolled in school, all disabilities (UDISE+ 2024-25)</p></div>
+  </div>
+  <div class="grid g3" style="margin-top:22px">
+    <div class="card"><h3>Students</h3><p>Blind, low-vision and motor-impaired students in school, college and competitive exams, in 9 languages.</p></div>
+    <div class="card"><h3>Teachers and invigilators</h3><p>Set up a room in 2 minutes. Supervise a whole room from one live view instead of pairing a scribe with every student.</p></div>
+    <div class="card"><h3>Who pays</h3><p>Schools, colleges, universities and boards, who today arrange and pay scribes for every paper.</p></div>
+  </div>
+  <p class="src">Not every one of them sits a written exam each year. The pilot measures how many do. Sources: MoSPI 2016 (Census 2011 tables), UDISE+ 2024-25 analysis.</p>
+  <div class="foot"><span>Apni Kalam</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="eyebrow">03 · The solution, end to end</div>
+  <h1>Speak the answer. <em>Hear it back.</em> Hand in a script that can be checked.</h1>
+  <div class="body grid g4 steps">
+    <div class="card step"><h3>Teacher, 2 minutes</h3><p>Types or pastes the paper and the class list. Gets a room code and a PIN.</p></div>
+    <div class="card step"><h3>Invigilator</h3><p>Opens each seat's link and allows the microphone. The student never sees a form or a code.</p></div>
+    <div class="card step"><h3>Student, by voice</h3><p>Presses Space. Says the roll number and "start". Hears each question; presses Space twice, speaks, presses once; hears it read back.</p></div>
+    <div class="card step"><h3>Answer script</h3><p>"Submit" lists unanswered questions first. The student hears a verification code. The invigilator prints every script.</p></div>
+  </div>
+  <p class="lede" style="font-size:20px;margin-top:30px">Commands work in 9 languages: <span class="quote">"next question", "अगला प्रश्न", "அடுத்த கேள்வி", "read my answer", "delete", "call sir", "submit".</span> Hands-free mode needs no key at all.</p>
+  <div class="foot"><span>Apni Kalam</span><span>4</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="eyebrow">04 · "A person still has to be in the room"</div>
+  <h1>Yes: the <em>invigilator,</em> who is there anyway. Not a scribe for every student.</h1>
+  <div class="body">
+    <table>
+      <thead><tr><th></th><th>With a human scribe</th><th>With Apni Kalam</th></tr></thead>
+      <tbody>
+        <tr><td>People needed</td><td class="them">One qualified scribe per student, per paper</td><td class="us">One invigilator for the whole room</td></tr>
+        <tr><td>What gets written</td><td class="them">What the scribe understood</td><td class="us">Exactly what the student said, read back after every line</td></tr>
+        <tr><td>Checking the answer</td><td class="them">Ask the scribe to read it out</td><td class="us">Say "read my answer" at any time</td></tr>
+        <tr><td>Changes afterwards</td><td class="them">Hard to detect</td><td class="us">Every word and edit chained into a verification code</td></tr>
+        <tr><td>Languages</td><td class="them">Whatever the scribe knows</td><td class="us">9 Indian languages, commands included</td></tr>
+        <tr><td>Cost per paper</td><td class="them">₹100 to ₹300, if someone agrees</td><td class="us">Free with the browser's own engines, about ₹25 with the optional natural voices and server engine</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot"><span>Apni Kalam</span><span>5</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide pine">
+  <div class="eyebrow">05 · Strict guardrails for a room full of voices</div>
+  <h1>Many students speaking at once, and copying by ear is designed out.</h1>
+  <div class="body grid g3">
+    <div class="card"><h3>Headphones, talk on a key</h3><p>The app speaks only into the student's ears. The microphone listens only after Space is pressed.</p></div>
+    <div class="card"><h3>A different order per seat</h3><p>Hearing the next seat answer "question 3" tells you nothing: your question 3 is a different question.</p></div>
+    <div class="card"><h3>Copy-by-ear check</h3><p>Every line is timed. A phrase said at one seat and repeated at another within 2 minutes is flagged for review.</p></div>
+    <div class="card"><h3>A log that cannot be edited quietly</h3><p>Each event is SHA-256 chained to the one before. Change one word and the code the student heard no longer matches.</p></div>
+    <div class="card"><h3>The server keeps time</h3><p>Extra time of 20 minutes per hour is added automatically, and the server decides when time is up.</p></div>
+    <div class="card"><h3>Never rewrites an answer</h3><p>No AI correction, completion or summary. Spoken punctuation only. Noise and leaving the page are logged.</p></div>
+  </div>
+  <div class="foot"><span>Apni Kalam</span><span>6</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="eyebrow">06 · What exists today</div>
+  <h1>Others prove the need. Apni Kalam is built for any school <em>to run tomorrow.</em></h1>
+  <div class="body">
+    <table>
+      <thead><tr><th>Option</th><th>What it is</th><th>Where Apni Kalam differs</th></tr></thead>
+      <tbody>
+        <tr><td>Screen readers (NVDA, JAWS)</td><td class="them">Read the screen aloud</td><td class="us">The student still has to type every answer</td></tr>
+        <tr><td>MCC's AI voice scribe</td><td class="them">Built by Madras Christian College for its own students</td><td class="us">Open source, runs at any school with one command</td></tr>
+        <tr><td>ExamVox</td><td class="them">A proposed exam device, in a research paper</td><td class="us">Runs today on laptops schools already own</td></tr>
+        <tr><td>Better Exam, Sarvam-based prototype</td><td class="them">Voice exam prototypes from developers</td><td class="us">Invigilator view, per-seat question order, copy check, tamper-evident scripts, 9 languages</td></tr>
+      </tbody>
+    </table>
+    <p class="src">Sources: DT Next (MCC), IJRASET (ExamVox), github.com/Azure-AI/Better-Exam, DEV Community (Sarvam prototype).</p>
+  </div>
+  <div class="foot"><span>Apni Kalam</span><span>7</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="eyebrow">07 · Dependencies</div>
+  <h1>What it depends on, and what happens if each one <em>gets costly or stops.</em></h1>
+  <div class="body">
+    <table class="tight">
+      <thead><tr><th>Dependency</th><th>Today</th><th>If it gets costly or stops</th></tr></thead>
+      <tbody>
+        <tr><td>Browser speech recognition (Chrome, Edge)</td><td class="them">Free, no key, needs internet</td><td class="us">Set one key (STT_API_KEY) and push-to-talk seats move to the server engine</td></tr>
+        <tr><td>Server speech engine (Whisper on Groq, optional)</td><td class="them">$0.111 per hour of audio, about ₹5 per exam</td><td class="us">Any OpenAI-compatible endpoint by changing one URL, or a Whisper server run on site at no per-exam cost</td></tr>
+        <tr><td>Laptop voices (text-to-speech)</td><td class="them">Built into Windows and macOS, free. The app picks the best one</td><td class="us">Missing voices are flagged before the exam, and the natural voice covers every language</td></tr>
+        <tr><td>Natural voices (Sarvam Bulbul, optional)</td><td class="them">₹3 per 1,000 characters, about ₹20 per student per exam</td><td class="us">Seats switch to the laptop's voice on their own when it fails. Remove the key and nothing else changes</td></tr>
+        <tr><td>Internet at the centre</td><td class="them">Needed by the browser engine</td><td class="us">Self-hosted Whisper on the local network: the exam runs fully offline</td></tr>
+        <tr><td>Node.js, Docker</td><td class="them">Open source</td><td class="us">No npm packages and no database, so no supply chain to break or pay for</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot"><span>Apni Kalam</span><span>8</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="eyebrow">08 · Launch plan</div>
+  <h1>Prove it in real exam rooms, <em>then scale.</em></h1>
+  <div class="body grid g3" style="margin-top:28px">
+    <div class="card phase"><div class="when">Months 1 to 3</div><h3>Pilots</h3><ul><li>2 blind schools and 2 college disability cells</li><li>Mock tests first, then one internal exam with a scribe on standby</li><li>Measure: errors left after read-back, time per answer, invigilator load, which the student prefers</li></ul></div>
+    <div class="card phase"><div class="when">Months 4 to 9</div><h3>Colleges and universities</h3><ul><li>Free hosted rooms for a semester for university exam cells</li><li>Publish the pilot results and a 10-minute training video for invigilators</li><li>Add QR login from the admit card</li></ul></div>
+    <div class="card phase"><div class="when">Months 10 to 18</div><h3>Boards and public exams</h3><ul><li>Approval as an assistive aid under the scribe guidelines</li><li>State inclusive-education units under Samagra Shiksha</li><li>Offline centre kit with a self-hosted speech engine</li></ul></div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h3>Money</h3><p>Free for students, always. Open source. Institutions pay for hosting and support at less than a scribe's fee per paper, or it is funded through inclusive-education budgets and CSR.</p></div>
+    <div class="card"><h3>Reach</h3><p>Through special educators, disability cells and blind welfare organisations: the people who arrange scribes today.</p></div>
+  </div>
+  <div class="foot"><span>Apni Kalam</span><span>9</span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="eyebrow">09 · Built and running</div>
+  <h1>Working today. <em>One command, no key.</em></h1>
+  <div class="body row">
+    <div class="shot-wrap" style="flex:1.25"><img src="img/invigilator.png" alt="The invigilator's live view of a room"></div>
+    <div style="flex:1">
+      <span class="pill">docker compose up</span><span class="pill">9 languages</span><span class="pill">Hands-free mode</span><span class="pill">Voice login</span><span class="pill">Invigilator live view</span><span class="pill">Printable scripts</span><span class="pill">Natural Indian voices</span><span class="pill">72 tests</span><span class="pill">No npm packages</span>
+      <p class="lede" style="font-size:19px;margin-top:12px">About 5,500 lines of plain JavaScript. A strict Content Security Policy. Without keys, the browser listens, the laptop's best voice speaks, and the app says which paid engines are off.</p>
+      <p class="lede" style="font-size:19px">Honest limits: not yet used in a real exam, text answers only (no maths notation yet), and without a voice key the voice depends on the laptop.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Apni Kalam</span><span>10</span></div>
+</section>
+
+<!-- 11 -->
+<section class="slide title">
+  <div class="eyebrow">What we need next</div>
+  <h1 style="font-size:64px">One school and one college exam cell <em>to pilot it with.</em></h1>
+  <p class="lede">Every blind student should be able to say: these are my words, written as I said them, and I heard every line before I handed it in.</p>
+  <div class="foot"><span>Anshul Pande · github.com/Astro907/apni-kalam</span><span>11</span></div>
+</section>
+
+</body>
+</html>

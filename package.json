@@ -1,0 +1,15 @@
+{
+  "name": "apni-kalam",
+  "version": "1.0.0",
+  "description": "Voice exam scribe for blind and motor-impaired students: speak the answer, get a verifiable answer script.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

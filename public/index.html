@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apni Kalam · A voice scribe for exams</title>
+  <meta name="description" content="Blind and motor-impaired students write their own exams by speaking. Every question read aloud, every answer read back, and a script the invigilator can verify. No scribe needed.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="home">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head" id="site-head">
+    <nav class="nav" aria-label="Sections">
+      <a href="#problem">The problem</a>
+      <a href="#how">How it works</a>
+      <a href="#integrity">Integrity</a>
+    </nav>
+    <a class="logo" href="./"><span class="logo-mark" aria-hidden="true">क</span><span class="logo-word">Apni Kalam</span></a>
+    <div class="head-cta"><a class="btn primary small" href="teacher.html">Set up a room</a></div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <p class="eyebrow rise">A voice scribe for exams</p>
+      <h1 class="hero-title rise d1">Apni <em>Kalam</em></h1>
+      <p class="hero-hindi rise d2" lang="hi">अपनी कलम · अपने शब्द</p>
+      <p class="hero-tag rise d2">Blind and motor-impaired students write their own exam by speaking. Every question is read aloud, every answer is read back, and the invigilator gets a script that proves it was not changed. No scribe needed.</p>
+      <div class="hero-cta rise d3">
+        <button class="btn primary big" id="try-student" type="button">Try it as a student</button>
+        <a class="btn big" href="teacher.html">Set up an exam room</a>
+      </div>
+      <label class="paper-pick rise d4"><span>Practice paper</span>
+        <select id="try-paper">
+              <option value="mixed">Class 10 mixed paper, in any language</option>
+              <option value="science">Science, in any language</option>
+              <option value="history">History, in any language</option>
+              <option value="geography">Geography, in any language</option>
+              <option value="english">English paper, answered in English</option>
+              <option value="hindi">Hindi paper, answered in Hindi</option>
+              <option value="marathi">Marathi paper, answered in Marathi</option>
+              <option value="kannada">Kannada paper, answered in Kannada</option>
+              <option value="tamil">Tamil paper, answered in Tamil</option>
+        </select>
+      </label>
+      <p class="hero-note rise d4">Chrome or Edge, with headphones. A practice room takes two minutes and is deleted after 12 hours.</p>
+      <p class="error" id="try-error" role="alert"></p>
+    </section>
+
+    <section class="showcase" aria-label="What each person sees">
+      <article class="show-card sc-student rise d2">
+        <p class="sc-eyebrow">Student · Seat 2</p>
+        <p class="sc-meta">Question 1 of 5 · 3 marks</p>
+        <p class="sc-q">What is rainwater harvesting? Write two of its benefits.</p>
+        <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <p class="sc-said">“It means collecting rain from rooftops and storing it, full stop.”</p>
+        <p class="sc-key"><kbd>Space</kbd> twice to speak, once to finish and hear it back</p>
+      </article>
+      <article class="show-card sc-flag rise d3">
+        <p class="sc-eyebrow">Invigilator · Live</p>
+        <p class="sc-flag-title">Seat 3 repeated 14 words that seat 1 had just said</p>
+        <p class="sc-quote">“collecting rain from rooftops and storing it for the dry months”</p>
+        <p class="sc-meta">38 seconds later · flagged for review</p>
+      </article>
+      <article class="show-card sc-practice rise d3">
+        <p class="sc-eyebrow">Before the exam</p>
+        <p class="sc-big">Practise once, in your own language.</p>
+        <button type="button" class="sc-btn" id="try-student-3">Start practice</button>
+      </article>
+      <article class="show-card sc-script rise d4">
+        <p class="sc-eyebrow">Answer script</p>
+        <div class="sc-lines" aria-hidden="true"><span></span><span></span><span class="short"></span><span></span><span></span><span class="short"></span></div>
+        <p class="sc-meta">Verification code</p>
+        <p class="sc-code">84F1-E018-445D</p>
+      </article>
+    </section>
+
+    <section class="section" id="problem">
+      <div class="two-col">
+        <div class="section-head reveal">
+          <p class="eyebrow">The problem</p>
+          <h2>A blind student's exam is written in someone else's hand.</h2>
+          <p class="lede">The rules allow a scribe and extra time. In practice the student has to find one, the scribe is often younger and less qualified, and nobody can check that the paper says what the student said.</p>
+          <p class="note">India counts 50.3 lakh people with a seeing disability and 54.4 lakh with a movement disability <a class="src" href="https://www.mospi.gov.in/sites/default/files/publication_reports/Disabled_persons_in_India_2016.pdf">Census 2011</a>, and about 21.5 lakh children with special needs in school <a class="src" href="https://educationforallinindia.com/inclusive-education-in-india-analysing-cwsn-enrolment-trends-from-udise-2024-25-data/">UDISE+ 2024-25</a>.</p>
+        </div>
+        <ol class="numbered">
+          <li class="reveal">
+            <span class="num">01</span>
+            <div>
+              <h3>Finding a scribe is left to the student</h3>
+              <p>In Tamil Nadu a scribe is paid ₹300 for a school exam and ₹100 for a college exam, and too few come forward. Colleges set their own rules. <a class="src" href="https://www.thestatesman.com/india/dearth-scribes-visually-impaired-students-tn-face-difficulties-writing-exams-1503085842.html">The Statesman</a> <a class="src" href="https://www.thenewsminute.com/article/visually-impaired-bengaluru-students-struggle-find-scribes-colleges-play-their-own-rules">The News Minute</a></p>
+            </div>
+          </li>
+          <li class="reveal d1">
+            <span class="num">02</span>
+            <div>
+              <h3>The scribe often knows less than the student</h3>
+              <p>Qualification rules push students toward younger scribes. One Class 10 student wrote an exam through a Class 7 scribe. <a class="src" href="https://www.tribuneindia.com/news/haryana/blind-students-in-fix-over-qualification-rules-for-scribes-381936/amp">The Tribune</a> <a class="src" href="https://idronline.org/kn-in/ground-up-stories/the-challenge-for-blind-students-to-find-good-scribes/">IDR</a></p>
+            </div>
+          </li>
+          <li class="reveal d2">
+            <span class="num">03</span>
+            <div>
+              <h3>The student cannot read the paper back</h3>
+              <p>A blind student has no way to check what was written in their name. A misheard word, a skipped line or a changed answer goes unnoticed, and the marks follow the paper.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <div class="band">
+    <section class="section" id="why">
+      <div class="section-head center reveal">
+        <p class="eyebrow">“But a person still has to be in the room”</p>
+        <h2>Yes: the invigilator. Not a second person for every student.</h2>
+        <p class="lede">Every exam already has an invigilator. Apni Kalam removes the scribe, the person holding the pen. One invigilator can watch a whole room of students who write for themselves, and gets a live view of every seat.</p>
+      </div>
+      <div class="compare reveal">
+        <table>
+          <thead>
+            <tr><th scope="col"><span class="sr-only">Compared</span></th><th scope="col">With a human scribe</th><th scope="col">With Apni Kalam</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">People needed</th><td>One qualified scribe per student, for every paper</td><td>One invigilator for the room</td></tr>
+            <tr><th scope="row">What gets written</th><td>What the scribe understood</td><td>Exactly what the student said, read back after every line</td></tr>
+            <tr><th scope="row">Checking the answer</th><td>Only by asking the scribe to read it out</td><td>Say “read my answer” at any time</td></tr>
+            <tr><th scope="row">Changes after the exam</th><td>Hard to detect</td><td>Every word and edit is chained into a verification code</td></tr>
+            <tr><th scope="row">Languages</th><td>Whatever the scribe knows</td><td>9 Indian languages, commands included</td></tr>
+            <tr><th scope="row">Cost per paper</th><td>₹100 to ₹300, if someone agrees</td><td>Free with the browser's speech engine, about ₹5 with a server engine</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    </div>
+
+    <section class="section" id="how">
+      <div class="section-head reveal">
+        <p class="eyebrow">How it works</p>
+        <h2>From class list to verified answer script in five steps.</h2>
+      </div>
+      <ol class="how-rows">
+        <li class="how-row reveal"><span class="num">01</span><h3>The teacher sets up a room</h3><p>Paste the questions with their marks, and the class list with each student's answer language. Or use the demo paper. The room gets a code for the seats and a PIN for the invigilator.</p></li>
+        <li class="how-row reveal"><span class="num">02</span><h3>The invigilator prepares each seat</h3><p>Type the room code and seat number once, allow the microphone, put the headphones on. The student never meets a form, a link or a permission pop-up.</p></li>
+        <li class="how-row reveal"><span class="num">03</span><h3>The student logs in by voice</h3><p>Press Space, say the roll number, hear your own name, say yes. The answer language comes from the class list. No reading and no typing.</p></li>
+        <li class="how-row reveal"><span class="num">04</span><h3>The student writes by speaking</h3><p>Each question is read aloud. Press Space twice, answer for as long as you like, press it once, and hear the line read back. Say “delete”, “question 3” or “call sir” in your own language. Students who cannot press a key use hands-free mode.</p></li>
+        <li class="how-row reveal"><span class="num">05</span><h3>The invigilator prints a script that checks itself</h3><p>Every word, edit and timestamp is chained into a verification code. Phrases repeated across seats are flagged, and calls for help light up the invigilator's screen.</p></li>
+      </ol>
+    </section>
+
+    <section class="ribbon" aria-label="Apni Kalam in numbers">
+      <div class="stats">
+        <div class="stat reveal"><span class="stat-num" data-count="1">1</span><span class="stat-label">key to learn: the Space bar. Or none, in hands-free mode.</span></div>
+        <div class="stat reveal d1"><span class="stat-num" data-count="9">9</span><span class="stat-label">Indian languages for answers and voice commands</span></div>
+        <div class="stat reveal d2"><span class="stat-num">+<span data-count="20">20</span></span><span class="stat-label">minutes per hour of extra time, kept by the server clock</span></div>
+        <div class="stat reveal d3"><span class="stat-num" data-count="0">0</span><span class="stat-label">scribes to find, brief or pay</span></div>
+      </div>
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>next question</span><span class="sep">·</span><span lang="hi">अगला प्रश्न</span><span class="sep">·</span><span lang="bn">পরের প্রশ্ন</span><span class="sep">·</span><span lang="mr">पुढचा प्रश्न</span><span class="sep">·</span><span lang="ta">அடுத்த கேள்வி</span><span class="sep">·</span><span lang="te">తదుపరి ప్రశ్న</span><span class="sep">·</span><span lang="kn">ಮುಂದಿನ ಪ್ರಶ್ನೆ</span><span class="sep">·</span><span lang="ml">അടുത്ത ചോദ്യം</span><span class="sep">·</span><span lang="gu">આગળનો પ્રશ્ન</span><span class="sep">·</span>
+          <span>next question</span><span class="sep">·</span><span lang="hi">अगला प्रश्न</span><span class="sep">·</span><span lang="bn">পরের প্রশ্ন</span><span class="sep">·</span><span lang="mr">पुढचा प्रश्न</span><span class="sep">·</span><span lang="ta">அடுத்த கேள்வி</span><span class="sep">·</span><span lang="te">తదుపరి ప్రశ్న</span><span class="sep">·</span><span lang="kn">ಮುಂದಿನ ಪ್ರಶ್ನೆ</span><span class="sep">·</span><span lang="ml">അടുത്ത ചോദ്യം</span><span class="sep">·</span><span lang="gu">આગળનો પ્રશ્ન</span><span class="sep">·</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="integrity">
+      <div class="section-head reveal">
+        <p class="eyebrow">Built for a room full of students</p>
+        <h2>Many students speaking at once, and copying by ear is designed out.</h2>
+      </div>
+      <div class="features">
+        <article class="feature reveal"><span class="num">01</span><h3>Headphones and push-to-talk</h3><p>The app speaks only into the student's ears. The microphone listens only while Space is held.</p></article>
+        <article class="feature reveal d1"><span class="num">02</span><h3>A different question order per seat</h3><p>Hearing the next seat answer “question 3” tells you nothing. Your question 3 is a different question.</p></article>
+        <article class="feature reveal d2"><span class="num">03</span><h3>Copy-by-ear check</h3><p>Every spoken line is timed. A phrase said at one seat and repeated at another within two minutes is flagged for review.</p></article>
+        <article class="feature reveal"><span class="num">04</span><h3>A log that cannot be edited quietly</h3><p>Each event is hash-chained to the one before. Change one word afterwards and the verification code no longer matches.</p></article>
+        <article class="feature reveal d1"><span class="num">05</span><h3>The server keeps time</h3><p>Extra time of 20 minutes per hour is added automatically, and the server, not the laptop, decides when time is up.</p></article>
+        <article class="feature reveal d2"><span class="num">06</span><h3>Help without leaving the seat</h3><p>Say “call sir” or “call madam”. The invigilator's screen shows the seat number until someone attends.</p></article>
+      </div>
+    </section>
+
+    <div class="cta-wrap">
+      <section class="cta-band reveal">
+        <h2>Hear it for yourself.</h2>
+        <p>Put on headphones and take the five-question practice paper. Log in by saying any roll number.</p>
+        <div class="hero-cta">
+          <button class="btn accent big" id="try-student-2" type="button">Try it as a student</button>
+          <a class="btn big on-pine" href="teacher.html">Set up an exam room</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="foot-inner">
+      <a class="logo" href="./"><span class="logo-mark" aria-hidden="true">क</span><span class="logo-word">Apni Kalam</span></a>
+      <div>
+        <p id="engine-status" class="engine-status" role="status"></p>
+        <p>Open source under the MIT licence. Prototype for the Wispr Flow “India Runs on Voice” hackathon. Not affiliated with any exam board.</p>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="js/home.js"></script>
+</body>
+</html>

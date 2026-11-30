@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invigilator · Apni Kalam</title>
+  <meta name="description" content="Live view of an exam room: every seat, help calls and the copying check.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="app">
+  <header class="appbar">
+    <a class="logo" href="./"><span class="logo-mark" aria-hidden="true">क</span><span class="logo-word">Apni Kalam</span></a>
+    <div class="appbar-meta">
+      <span class="appbar-title" id="bar-title">Invigilator view</span>
+      <span class="appbar-sub" id="bar-sub"></span>
+    </div>
+    <span class="chip" id="live-chip" hidden>Live</span>
+  </header>
+
+  <main class="page wide">
+    <section id="pin-gate" class="stage" hidden>
+      <p class="eyebrow">Invigilator</p>
+      <h1>Open room <span id="pin-code" class="mono"></span></h1>
+      <p class="lede">Enter the 6-digit PIN shown when the room was created.</p>
+      <form id="pin-form" class="form-grid" autocomplete="off">
+        <label class="field"><span>Room PIN</span><input id="pin-input" inputmode="numeric" maxlength="6" required></label>
+        <div class="wide"><button class="btn primary" type="submit">Open room</button></div>
+        <p class="error wide" id="pin-error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="room" hidden>
+      <div id="calls" class="calls" role="alert" aria-live="assertive"></div>
+
+      <div class="room-head">
+        <div class="card">
+          <p class="eyebrow">Room code</p>
+          <span id="room-code" class="room-code"></span>
+          <p id="room-paper" class="muted small"></p>
+          <div id="room-tags" class="tags"></div>
+        </div>
+        <div id="pin-box" class="card pin-box" hidden>
+          <p class="eyebrow">Room PIN</p>
+          <strong id="pin-value" class="room-code"></strong>
+          <p class="small">Write it down. You need it to open this view on another device.</p>
+          <button id="pin-hide" class="btn small" type="button">Hide PIN</button>
+        </div>
+        <div class="card seat-setup">
+          <p class="eyebrow">Prepare each seat</p>
+          <ol class="small">
+            <li>On the student's laptop, open <a id="seat-url" class="mono" href="exam.html"></a> in Chrome or Edge.</li>
+            <li>Type the room code and the seat number, then allow the microphone.</li>
+            <li>Put the headphones on the student. The student presses Space; everything after that is by voice.</li>
+          </ol>
+          <p class="small muted">Trying it alone? Open seats in new tabs:</p>
+          <div class="seat-links" id="seat-links"></div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label class="check"><input type="checkbox" id="chime"> <span>Play a sound when a student calls</span></label>
+        <a id="print-all" class="btn" href="script.html">Print all answer scripts</a>
+      </div>
+
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Seat</th><th>Student</th><th>Status</th><th>Setup</th><th>Question order</th><th>Now on</th>
+              <th>Answered</th><th>Words</th><th>Spoken / typed</th><th>Noise</th><th>Left screen</th>
+              <th>Calls</th><th>Log</th><th>Script</th>
+            </tr>
+          </thead>
+          <tbody id="seats"></tbody>
+        </table>
+        <p id="empty" class="empty-note">No students yet. Prepare a seat with this room code, and the student appears here after saying their roll number.</p>
+      </div>
+
+      <section id="waiting-wrap" class="card" hidden>
+        <h2>On the class list, not seated yet</h2>
+        <ul id="waiting" class="waiting"></ul>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <h2>Copying check</h2>
+          <p class="muted small">Compares what every seat said, and when. A phrase spoken at one seat and repeated at another within 2 minutes is flagged. Phrases from the question paper are ignored. A flag is a reason to look, not proof.</p>
+          <div id="flags"></div>
+        </section>
+        <section class="card">
+          <h2>Room checklist</h2>
+          <ul class="checklist">
+            <li><label class="check"><input type="checkbox"> <span>Every student wears headphones. Nothing plays through a speaker.</span></label></li>
+            <li><label class="check"><input type="checkbox"> <span>Students speak in a low voice, and press Space once when they finish speaking.</span></label></li>
+            <li><label class="check"><input type="checkbox"> <span>Seats are spaced apart, or separated by partitions.</span></label></li>
+            <li><label class="check"><input type="checkbox"> <span>The Setup column shows no warnings (microphone and voice found on every seat).</span></label></li>
+            <li><label class="check"><input type="checkbox"> <span>Each seat hears the questions in its own order (see Question order).</span></label></li>
+          </ul>
+        </section>
+      </div>
+      <p class="muted small" id="updated"></p>
+    </section>
+  </main>
+  <script type="module" src="js/invigilator.js"></script>
+</body>
+</html>
