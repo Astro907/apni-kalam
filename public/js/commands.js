@@ -76,6 +76,11 @@ const PHRASES = {
     "read the constants", "diya hua", "diya gaya data", "दिया हुआ", "दिया गया", "दिए गए आँकड़े", "दिए गए आंकड़े", "आँकड़े पढ़ो",
     "आंकड़े पढ़ो", "डेटा पढ़ो",
   ],
+  // The next thing said is spelled letter by letter ("C A U C H Y") and added to the latest line.
+  spell: [
+    "spell", "spell it", "spell a word", "spell the word", "spelling", "let me spell", "i will spell", "spell karo",
+    "स्पेल", "स्पेल करो", "स्पेलिंग", "स्पेलिंग बोलो",
+  ],
   last: [
     "read last", "read last sentence", "read last line", "what did i say", "aakhri line padho",
     "आखिरी वाक्य पढ़ो", "आखिरी लाइन पढ़ो", "आखिरी वाक्य सुनाओ", "आखिरी लाइन सुनाओ",
@@ -123,6 +128,7 @@ const PHRASES = {
 const NATIVE = {
   ta: {
     given: ["கொடுக்கப்பட்ட தரவு", "தரவைப் படி"], // machine translation, not native-checked
+    spell: ["ஸ்பெல்"], // the English word, as students say it; not native-checked
     next: ["அடுத்த கேள்வி", "அடுத்தது", "நெக்ஸ்ட்"],
     previous: ["முந்தைய கேள்வி", "முந்தையது", "பின்னால்"],
     question: ["கேள்வியை மீண்டும் படி", "மீண்டும் சொல்", "மீண்டும்"],
@@ -139,6 +145,7 @@ const NATIVE = {
   },
   te: {
     given: ["ఇచ్చిన దత్తాంశం", "దత్తాంశం చదువు"], // machine translation, not native-checked
+    spell: ["స్పెల్"], // the English word, as students say it; not native-checked
     next: ["తదుపరి ప్రశ్న", "తర్వాతి ప్రశ్న", "తర్వాత", "నెక్స్ట్"],
     previous: ["మునుపటి ప్రశ్న", "వెనక్కి"],
     question: ["ప్రశ్న మళ్ళీ చదువు", "మళ్ళీ చెప్పు", "మళ్ళీ"],
@@ -155,6 +162,7 @@ const NATIVE = {
   },
   kn: {
     given: ["ಕೊಟ್ಟಿರುವ ದತ್ತಾಂಶ", "ದತ್ತಾಂಶ ಓದಿ"], // machine translation, not native-checked
+    spell: ["ಸ್ಪೆಲ್"], // the English word, as students say it; not native-checked
     next: ["ಮುಂದಿನ ಪ್ರಶ್ನೆ", "ಮುಂದೆ", "ನೆಕ್ಸ್ಟ್"],
     previous: ["ಹಿಂದಿನ ಪ್ರಶ್ನೆ", "ಹಿಂದೆ"],
     question: ["ಪ್ರಶ್ನೆ ಮತ್ತೆ ಓದು", "ಮತ್ತೆ ಹೇಳು", "ಮತ್ತೆ"],
@@ -171,6 +179,7 @@ const NATIVE = {
   },
   ml: {
     given: ["തന്നിരിക്കുന്ന വിവരങ്ങൾ", "വിവരങ്ങൾ വായിക്കുക"], // machine translation, not native-checked
+    spell: ["സ്പെൽ"], // the English word, as students say it; not native-checked
     next: ["അടുത്ത ചോദ്യം", "അടുത്തത്", "നെക്സ്റ്റ്"],
     previous: ["മുമ്പത്തെ ചോദ്യം", "പിന്നോട്ട്"],
     question: ["ചോദ്യം വീണ്ടും വായിക്കൂ", "വീണ്ടും പറയൂ", "വീണ്ടും"],
@@ -187,6 +196,7 @@ const NATIVE = {
   },
   bn: {
     given: ["প্রদত্ত তথ্য", "তথ্য পড়ো"], // machine translation, not native-checked
+    spell: ["স্পেল"], // the English word, as students say it; not native-checked
     next: ["পরের প্রশ্ন", "পরেরটা", "নেক্সট"],
     previous: ["আগের প্রশ্ন", "পিছনে"],
     question: ["প্রশ্নটা আবার পড়ো", "আবার বলো", "আবার"],
@@ -203,6 +213,7 @@ const NATIVE = {
   },
   mr: {
     given: ["दिलेली माहिती", "माहिती वाचा"], // machine translation, not native-checked
+    spell: ["स्पेल"], // the English word, as students say it; not native-checked
     next: ["पुढचा प्रश्न", "पुढील प्रश्न", "पुढचा", "पुढे", "पुढे जा"],
     previous: ["मागचा प्रश्न", "मागील प्रश्न", "मागचा", "मागे", "मागे जा"],
     question: ["प्रश्न पुन्हा वाचा", "प्रश्न परत वाचा", "प्रश्न ऐका", "प्रश्न ऐकवा", "पुन्हा सांगा", "परत सांगा", "पुन्हा"],
@@ -225,6 +236,7 @@ const NATIVE = {
   },
   gu: {
     given: ["આપેલી માહિતી", "માહિતી વાંચો"], // machine translation, not native-checked
+    spell: ["સ્પેલ"], // the English word, as students say it; not native-checked
     next: ["આગળનો પ્રશ્ન", "આગળ", "નેક્સ્ટ"],
     previous: ["પાછળનો પ્રશ્ન", "પાછળ"],
     question: ["પ્રશ્ન ફરી વાંચો", "ફરીથી બોલો", "ફરીથી"],
@@ -358,7 +370,7 @@ export const COMMAND_TYPES = [...Object.keys(PHRASES)];
 export const COMMAND_PHRASES = LOOKUP;
 
 const ALWAYS = [
-  "next", "previous", "question", "answer", "given", "last", "delete", "paragraph", "time", "slower", "faster", "help",
+  "next", "previous", "question", "answer", "given", "spell", "last", "delete", "paragraph", "time", "slower", "faster", "help",
   "stop", "submit", "call", "screenOff", "screenOn",
 ];
 
@@ -494,6 +506,86 @@ export function parseDelete(raw) {
   return verb ? Math.min(n || 1, MAX_DELETE) : null;
 }
 
+// Working on one line anywhere in the answer, by its number: "line 2" is the second thing the
+// student said for this question.
+//   "read line 2", "line two", "what does line 2 say", "दूसरी लाइन पढ़ो"      read it back
+//   "replace line 2", "change the second line", "लाइन दो बदलो"                the next thing said replaces it
+//   "insert after line 2", "add a line before line 1", "लाइन दो के बाद जोड़ो"  the next thing said goes there
+//   "delete line 2", "remove the third line", "लाइन तीन हटाओ"                  take it out
+// As with delete, every word has to belong to the command, so a sentence that mentions a line is
+// still written down. "Lines" with a count ("delete the last two lines") stays with parseDelete.
+const LINE_WORD = deleteWords(["line", "sentence", "step"], ["लाइन", "लाईन", "पंक्ति", "वाक्य"]);
+const LINE_ORDINALS = Object.fromEntries(
+  Object.entries({
+    first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10,
+    "1st": 1, "2nd": 2, "3rd": 3, "4th": 4, "5th": 5, "6th": 6, "7th": 7, "8th": 8, "9th": 9, "10th": 10,
+    "पहली": 1, "दूसरी": 2, "तीसरी": 3, "चौथी": 4, "पांचवीं": 5, "पाँचवीं": 5, "छठी": 6, "सातवीं": 7, "आठवीं": 8,
+    "नौवीं": 9, "दसवीं": 10, "पहला": 1, "दूसरा": 2, "तीसरा": 3, "चौथा": 4, "पांचवां": 5,
+  }).map(([word, n]) => [fold(word), n])
+);
+const LINE_ACTION = {
+  remove: DELETE_VERB,
+  replace: deleteWords(
+    ["replace", "change", "rewrite", "correct", "redo", "edit", "fix", "badlo", "badal", "sudharo"],
+    ["बदल", "सुधार", "चेंज", "रिप्लेस"]
+  ),
+  insert: deleteWords(["insert", "add", "put", "jodo", "dalo"], ["जोड़", "डाल", "इंसर्ट"]),
+  read: deleteWords(["read", "say", "says", "repeat", "hear", "tell", "padho", "sunao"], ["पढ़", "सुना", "बोल", "रीड"]),
+};
+const LINE_AFTER = deleteWords(["after", "below", "under", "baad"], ["बाद", "नीचे"]);
+const LINE_BEFORE = deleteWords(["before", "above", "pehle", "pahle"], ["पहले", "ऊपर"]);
+const LINE_GLUE = new Set(
+  ["to", "at", "go", "what", "does", "is", "new", "me", "number", "no", "ke", "ki", "ka", "mein", "के", "की", "का", "में", "नंबर", "एक", "नई", "नया"].map(fold)
+);
+
+export function parseLine(raw) {
+  const plain = normalize(raw).split(" ").filter(Boolean);
+  const words = plain.map(fold);
+  if (!words.length || words.length > 10) return null;
+  // Which line: a number right after "line" ("line 2", "लाइन नंबर दो"), or an ordinal before it ("second line").
+  let line = null;
+  let lineWord = null;
+  const used = new Set();
+  for (let i = 0; i < words.length && line === null; i++) {
+    if (!isWord(words[i], LINE_WORD) || words[i] === "lines") continue;
+    let j = i + 1;
+    while (j < words.length && FILLERS.has(plain[j])) j++;
+    const after = j < words.length ? toNumber(plain[j]) : null;
+    if (after) {
+      [line, lineWord] = [after, words[i]];
+      for (let k = i; k <= j; k++) used.add(k);
+    } else if (i > 0 && LINE_ORDINALS[words[i - 1]]) {
+      [line, lineWord] = [LINE_ORDINALS[words[i - 1]], words[i]];
+      used.add(i - 1).add(i);
+    }
+  }
+  if (!line) return null;
+  let action = null;
+  let where = null;
+  for (let i = 0; i < words.length; i++) {
+    if (used.has(i)) continue;
+    const word = words[i];
+    const verb = Object.keys(LINE_ACTION).find((a) => isWord(word, LINE_ACTION[a]));
+    if (verb) {
+      action ||= verb;
+      continue;
+    }
+    if (isWord(word, LINE_AFTER)) where = "after";
+    else if (isWord(word, LINE_BEFORE)) where = "before";
+    else if (!(isWord(word, LINE_WORD) || isWord(word, DELETE_LAST) || DELETE_GLUE.has(word) || LINE_GLUE.has(word))) return null;
+  }
+  if (where && (!action || action === "read")) action = "insert";
+  if (!action) {
+    // "line 2" on its own reads it. "Step 2" on its own is how a student starts a line of working,
+    // so it is written down.
+    if (lineWord === "step") return null;
+    action = "read";
+  }
+  // said: the number the student said. An insert stores the line it goes after (0: at the start).
+  if (action === "insert") return { kind: "command", type: "line", action, line: where === "before" ? line - 1 : line, said: line };
+  return { kind: "command", type: "line", action, line, said: line };
+}
+
 // What a careful scribe leaves out of spoken English: "um" and "uh", the stammered start of a word
 // ("th- the"), and a word or a few said twice by accident ("please please", "I think I think").
 // Only in English: Indian languages repeat words on purpose (धीरे धीरे, कभी कभी, ಬೇರೆ ಬೇರೆ), so
@@ -562,6 +654,8 @@ export function parse(raw, context = {}) {
   for (const type of ALWAYS) if (has(type)) return command(type);
   const n = parseGoto(text);
   if (n) return { kind: "command", type: "goto", n };
+  const target = parseLine(raw);
+  if (target) return target;
   const lines = parseDelete(raw);
   if (lines) return { kind: "command", type: "delete", n: lines };
   return { kind: "dictation", text: String(raw).trim() };

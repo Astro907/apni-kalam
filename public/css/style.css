@@ -315,6 +315,12 @@ p.reading { background: var(--accent-soft); box-shadow: none; border-radius: 8px
 .answer p { margin: 0 0 0.75em -8px; padding: 2px 8px; transition: background-color 0.3s var(--ease); }
 /* A numerical answer is one step per line, kept tight like working in a notebook. */
 .answer.steps p { margin-bottom: 0.15em; font-variant-numeric: tabular-nums; }
+/* Line numbers on working, matching "read line 2" and "replace line 2". */
+.answer.steps, .sq .ans.steps { counter-reset: line; }
+.answer.steps p:not(.placeholder)::before, .sq .ans.steps p:not(.empty)::before {
+  counter-increment: line; content: counter(line); display: inline-block; min-width: 1.8em; margin-right: 0.4em;
+  color: var(--muted, #8a8a8a); font-size: 0.8em; text-align: right;
+}
 .answer p.latest { border-left: 3px solid var(--accent); }
 .answer .placeholder { color: var(--muted); font-style: italic; }
 .answer-foot {

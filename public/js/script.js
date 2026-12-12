@@ -70,7 +70,7 @@ function integrityBlock(s) {
       "p",
       {},
       i.ok ? "Log verified: " + i.events + " events, each chained to the one before. " : "",
-      "Spoken lines: " + i.spoken + " · Typed lines: " + i.typed + " · Deleted lines: " + i.deletions +
+      "Spoken lines: " + i.spoken + " · Typed lines: " + i.typed + " · Deleted lines: " + i.deletions + " · Lines changed or added later: " + (i.corrections || 0) +
         " · Noise near the seat: " + i.noise + " · Left the exam screen: " + i.leftScreen + " · Called the invigilator: " + i.calls
     ),
     flags,

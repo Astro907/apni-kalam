@@ -5,6 +5,7 @@
 // gets hands-free mode. Everything on screen is for low-vision students and the invigilator.
 import { api, h, clock, spokenDuration, fill, loadSettings, saveSettings } from "./api.js";
 import { parse, formatDictation, endsSentence, mentionsStart, cleanSpeech } from "./commands.js";
+import { readSpelling, spellOut } from "./spelling.js";
 import { LANGUAGES, languageName, findLanguage } from "./languages.js";
 import { Speaker, BrowserEngine, ServerEngine, NoiseMonitor } from "./voice.js";
 import { TEXT, LABELS } from "./seat-text.js";
@@ -62,6 +63,9 @@ let interimText = "";
 let lastHeardAt = 0;
 let silenceTimer = null;
 let flow = false; // listening until Space is pressed again
+// After "replace line 2", "insert after line 2" or "spell", the next thing said is for that:
+// { type: "edit" | "insert", line } or { type: "spell" }. Any other command ends the wait.
+let awaiting = null;
 let heldNotice = null; // a time warning that came while the student was talking
 let sayId = 0;
 const warned = new Set();
@@ -887,6 +891,7 @@ async function handleHeard(text, via) {
 }
 
 async function handleAnswer(raw, via) {
+  if (awaiting) return handleAwaited(raw, via);
   const parsed = parse(raw, { started: true, asking: pendingSubmit });
   if (parsed.kind === "empty") return;
   if (parsed.kind === "command") return run(parsed);
@@ -902,6 +907,86 @@ async function handleAnswer(raw, via) {
   const ok = await send({ type: "dictate", q: q.id, text, via });
   if (ok && settings.readBack) say([T.written, answerPiece(text)], latestParagraph());
   else if (ok) autoListen();
+}
+
+// The second half of "replace line 2", "insert after line 2" and "spell": what was just said.
+async function handleAwaited(raw, via) {
+  const wanted = awaiting;
+  const parsed = parse(raw, { started: true, asking: true });
+  if (parsed.kind === "empty") return;
+  if (parsed.kind === "command" && (parsed.type === "cancel" || parsed.type === "stop")) {
+    awaiting = null;
+    return say(T.editCancelled);
+  }
+  const q = currentQ();
+  if (wanted.type === "spell") {
+    const word = readSpelling(raw);
+    if (!word) {
+      if (parsed.kind === "command") {
+        awaiting = null;
+        return run(parsed);
+      }
+      return say(T.spellAgain); // still waiting for the letters
+    }
+    awaiting = null;
+    if (await addWord(q, word, via)) say([fill(T.spelled, { word }), spellOut(word)], latestParagraph());
+    return;
+  }
+  // Any command but "yes" ends the wait and runs, so the student is never stuck. "Yes" can be a line.
+  if (parsed.kind === "command" && parsed.type !== "confirm") {
+    awaiting = null;
+    return run(parsed);
+  }
+  const said = via === "typed" ? String(raw).trim() : cleanSpeech(raw, view.lang);
+  if (!said) return say(T.notHeard);
+  awaiting = null;
+  const lines = textLines(q);
+  const previous = lines[(wanted.type === "edit" ? wanted.line - 1 : wanted.line) - 1];
+  const text = formatDictation(said, view.lang, { startsSentence: !previous || endsSentence(previous) });
+  const n = wanted.type === "edit" ? wanted.line : wanted.line + 1;
+  if (await send({ type: wanted.type, q: q.id, line: wanted.line, text, via })) {
+    say([fill(wanted.type === "edit" ? T.lineReplaced : T.lineAdded, { n }), answerPiece(text)], lineElement(q, n));
+  }
+}
+
+// A spelled word goes at the end of the latest line, before its full stop if it has one.
+// With nothing written yet, it starts the answer.
+function addWord(q, word, via) {
+  const lines = textLines(q);
+  const last = lines[lines.length - 1];
+  if (!last) return send({ type: "dictate", q: q.id, text: word, via });
+  const end = /[.?!।]\s*$/.exec(last);
+  const body = (end ? last.slice(0, end.index) : last).trimEnd();
+  return send({ type: "edit", q: q.id, line: lines.length, text: body + " " + word + (end ? end[0].trim() : ""), via });
+}
+
+const textLines = (q) => itemsOf(q).filter((item) => item.kind === "text").map((item) => item.text);
+
+// On a numerical answer every line is its own row on screen, so the line itself lights up.
+function lineElement(q, n) {
+  return (q.answerType === "numerical" && $("answer").children[n - 1]) || $("answer-card");
+}
+
+// "read line 2", "replace line 2", "insert after line 2", "delete line 2".
+async function lineCommand(q, { action, line, said }) {
+  const lines = textLines(q);
+  const lowest = action === "insert" ? 0 : 1;
+  if (!lines.length && !(action === "insert" && line === 0)) return say(T.nothingWritten);
+  if (line < lowest || line > lines.length) return say(fill(T.noSuchLine, { n: said ?? line, total: lines.length }));
+  const text = lines[line - 1];
+  switch (action) {
+    case "read":
+      return say([fill(T.lineSays, { n: line }), answerPiece(text)], lineElement(q, line));
+    case "remove":
+      if (await send({ type: "remove", q: q.id, line })) say([fill(T.lineRemoved, { n: line }), answerPiece(text)]);
+      return;
+    case "replace":
+      awaiting = { type: "edit", line };
+      return say([fill(T.lineSays, { n: line }), answerPiece(text), T.sayNewLine], lineElement(q, line));
+    case "insert":
+      awaiting = { type: "insert", line };
+      return say(T.sayInsertLine);
+  }
 }
 
 // ---- commands ----
@@ -942,6 +1027,7 @@ function readGiven(q) {
 function goTo(i) {
   if (mode !== "exam") return;
   index = i;
+  awaiting = null;
   setPending(false);
   render();
   send({ type: "nav", q: currentQ().id });
@@ -976,9 +1062,17 @@ async function run(command) {
     case "given":
       return readGiven(q);
     case "answer": {
-      const paras = paragraphs(itemsOf(q), q.answerType === "numerical");
-      return say(paras.length ? [T.yourAnswer, ...paras.map(answerPiece)] : T.nothingWritten, $("answer-card"));
+      // Numerical working is read with its line numbers, so the student knows which line to fix.
+      const steps = q.answerType === "numerical";
+      const paras = paragraphs(itemsOf(q), steps);
+      const pieces = steps ? paras.flatMap((p, i) => [fill(T.lineN, { n: i + 1 }), answerPiece(p)]) : paras.map(answerPiece);
+      return say(paras.length ? [T.yourAnswer, ...pieces] : T.nothingWritten, $("answer-card"));
     }
+    case "line":
+      return lineCommand(q, command);
+    case "spell":
+      awaiting = { type: "spell" };
+      return say(T.spellNow);
     case "last": {
       const text = lastText(itemsOf(q));
       return say(text ? answerPiece(text) : T.nothingWritten, latestParagraph());
