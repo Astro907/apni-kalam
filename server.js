@@ -203,6 +203,8 @@ function serveStatic(req, res, pathname) {
   } catch {
     return send(res, 400, "Bad request");
   }
+  // A null byte (/%00) makes fs throw, so refuse it before it reaches the disk.
+  if (rel.includes("\0")) return send(res, 400, "Bad request");
   if (rel === "/" || rel === "") rel = "/index.html";
   const filePath = path.normalize(path.join(PUBLIC_DIR, rel));
   if (filePath !== PUBLIC_DIR && !filePath.startsWith(PUBLIC_DIR + path.sep)) return send(res, 403, "Forbidden");
@@ -221,7 +223,19 @@ function serveStatic(req, res, pathname) {
   });
 }
 
+// One bad request must never take the server down for every other student.
+// Anything that escapes the handler becomes a 400, or a closed socket if a reply already started.
 const server = http.createServer(async (req, res) => {
+  try {
+    await handleRequest(req, res);
+  } catch (err) {
+    console.error(err);
+    if (res.headersSent) res.destroy();
+    else send(res, 400, "Bad request");
+  }
+});
+
+async function handleRequest(req, res) {
   const url = new URL(req.url, "http://localhost");
   if (url.pathname.startsWith("/api/")) {
     const matches = routes.filter((r) => r.pattern.test(url.pathname));
@@ -243,7 +257,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === "GET" || req.method === "HEAD") return serveStatic(req, res, url.pathname);
   send(res, 405, "Method not allowed");
-});
+}
 
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => {
