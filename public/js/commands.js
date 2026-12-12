@@ -71,7 +71,8 @@ const PHRASES = {
   ],
   // The data or constants a question gives ("h = 20 m", "g = 9.8 m/s²"), read again on demand.
   given: [
-    "given data", "read the data", "read given data", "read the given data", "given values", "read constants",
+    "given data", "give data", "give the data", "give me the data", "read data", "what is given", "what's given",
+    "read the data", "read given data", "read the given data", "given values", "read constants",
     "read the constants", "diya hua", "diya gaya data", "दिया हुआ", "दिया गया", "दिए गए आँकड़े", "दिए गए आंकड़े", "आँकड़े पढ़ो",
     "आंकड़े पढ़ो", "डेटा पढ़ो",
   ],

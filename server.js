@@ -6,10 +6,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Store, HttpError } from "./lib/store.js";
 import { RateLimiter } from "./lib/ratelimit.js";
-import { sttEnabled, STT_MODEL, transcribe } from "./lib/stt.js";
+import { sttEnabled, STT_MODEL, transcribe, contextPrompt } from "./lib/stt.js";
 import { ttsEnabled, TTS_MODEL, MAX_TTS_TEXT, synthesize } from "./lib/tts.js";
 import { language } from "./public/js/languages.js";
-import { parsePaper } from "./lib/paper.js";
+import { parsePaper, questionText } from "./lib/paper.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(ROOT, "public");
@@ -111,7 +111,10 @@ async function transcribeAudio(req) {
   const audio = await readBody(req, 8 * 1024 * 1024);
   if (audio.length < 1000) return { text: "" };
   try {
-    return { text: await transcribe(audio, header(req, "content-type"), s.lang) };
+    // The question this student is answering, so the speech model expects its words.
+    const q = store.rooms[s.room].paper.questions.find((x) => x.id === s.current);
+    const prompt = q ? contextPrompt([questionText(q, s.paperLang), ...(q.given || []).map((g) => g.text)]) : "";
+    return { text: await transcribe(audio, header(req, "content-type"), s.lang, prompt) };
   } catch (err) {
     console.error("Transcription failed:", err.message);
     throw new HttpError(502, "The speech service did not answer. Try again, or type.");

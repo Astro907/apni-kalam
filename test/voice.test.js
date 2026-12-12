@@ -149,3 +149,9 @@ test("server speech: silence, unsure and looping pieces are dropped", async () =
   };
   assert.equal(keepSpeech(data), "Plants make food.");
 });
+
+test("the speech model is told the question being answered", async () => {
+  const { contextPrompt } = await import("../lib/stt.js");
+  assert.equal(contextPrompt(["State Newton's first law of motion.", "", "h = 20 m"]), "State Newton's first law of motion. h = 20 m");
+  assert.equal(contextPrompt(["x".repeat(2000)]).length, 800);
+});

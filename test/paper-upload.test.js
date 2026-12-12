@@ -54,3 +54,17 @@ test("the seat hears the spoken form and gets the given data; the script lists i
   assert.equal(plain.spoken, undefined, "no spoken form: the text is read");
   assert.deepEqual(store.scriptView(s).questions[0].given, ["h = 20 m", "g = 9.8 m/s²"]);
 });
+
+test("a numerical answer keeps each spoken step on its own line in the script", () => {
+  const store = new Store();
+  const { code } = store.createRoom({ paperText: PHYSICS, paperLang: "en" });
+  const s = store.sessionForToken(store.join({ room: code, seat: 1, key: store.seatKey(code, 1), roll: "R1", lang: "en" }).token);
+  store.apply(s, { type: "start" });
+  store.apply(s, { type: "dictate", q: "q1", text: "h = 1/2 g t²" });
+  store.apply(s, { type: "dictate", q: "q1", text: "20 = 4.9 t²" });
+  store.apply(s, { type: "dictate", q: "q2", text: "An object stays at rest" });
+  store.apply(s, { type: "dictate", q: "q2", text: "unless a force acts on it." });
+  const [numerical, written] = store.scriptView(s).questions;
+  assert.deepEqual(numerical.paragraphs, ["h = 1/2 g t²", "20 = 4.9 t²"]);
+  assert.deepEqual(written.paragraphs, ["An object stays at rest unless a force acts on it."]);
+});

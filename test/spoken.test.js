@@ -229,3 +229,9 @@ test("stretched filler sounds are dropped; real words never are", () => {
   assert.equal(cleanSpeech("suppose x is two", "en"), "suppose x is two");
   assert.equal(cleanSpeech("उम प्रकाश संश्लेषण", "hi"), "प्रकाश संश्लेषण");
 });
+
+test("asking for the given data in the ways students say it", () => {
+  for (const said of ["Give data.", "give the data", "Give me the data", "given data", "What is given?", "read data"]) {
+    assert.equal(parse(said, running).type, "given", said);
+  }
+});

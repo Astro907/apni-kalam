@@ -89,11 +89,17 @@ function lastText(items) {
   return "";
 }
 
-function paragraphs(items) {
+// A numerical answer is working: every spoken step stays on its own line, so the student hears
+// it step by step and the invigilator reads it the same way. Other answers flow as paragraphs.
+function paragraphs(items, steps = false) {
   const out = [];
   let current = [];
   for (const item of items) {
-    if (item.kind === "para") {
+    if (steps && item.kind === "text") {
+      if (current.length) out.push(current);
+      out.push([item.text]);
+      current = [];
+    } else if (item.kind === "para") {
       if (current.length) out.push(current);
       current = [];
     } else current.push(item.text);
@@ -334,9 +340,10 @@ function render() {
     })
   );
 
-  const paras = paragraphs(itemsOf(q));
+  const paras = paragraphs(itemsOf(q), q.answerType === "numerical");
   const box = $("answer");
   box.lang = view.lang;
+  box.classList.toggle("steps", q.answerType === "numerical");
   box.replaceChildren(
     ...(paras.length
       ? paras.map((p, i) => h("p", { class: i === paras.length - 1 ? "latest" : null }, p))
@@ -969,7 +976,7 @@ async function run(command) {
     case "given":
       return readGiven(q);
     case "answer": {
-      const paras = paragraphs(itemsOf(q));
+      const paras = paragraphs(itemsOf(q), q.answerType === "numerical");
       return say(paras.length ? [T.yourAnswer, ...paras.map(answerPiece)] : T.nothingWritten, $("answer-card"));
     }
     case "last": {

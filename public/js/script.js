@@ -31,7 +31,7 @@ function questionBlock(s, q) {
       : null,
     h(
       "div",
-      { class: "ans", lang: s.lang },
+      { class: q.answerType === "numerical" ? "ans steps" : "ans", lang: s.lang },
       q.paragraphs.length ? q.paragraphs.map((p) => h("p", {}, p)) : h("p", { class: "empty" }, "No answer.")
     )
   );
