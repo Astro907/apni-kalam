@@ -5,9 +5,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Store, HttpError } from "./lib/store.js";
+import { RateLimiter } from "./lib/ratelimit.js";
 import { sttEnabled, STT_MODEL, transcribe } from "./lib/stt.js";
 import { ttsEnabled, TTS_MODEL, MAX_TTS_TEXT, synthesize } from "./lib/tts.js";
 import { language } from "./public/js/languages.js";
+import { parsePaper } from "./lib/paper.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(ROOT, "public");
@@ -69,8 +71,8 @@ function readBody(req, limit) {
   });
 }
 
-async function readJson(req) {
-  const buf = await readBody(req, 64 * 1024);
+async function readJson(req, max = 64 * 1024) {
+  const buf = await readBody(req, max);
   if (!buf.length) return {};
   try {
     return JSON.parse(buf.toString("utf8"));
@@ -79,9 +81,25 @@ async function readJson(req) {
   }
 }
 
+// Limits per address. The address is the TCP peer, never a header a client can set.
+// Note: a whole exam centre behind one router shares one address, so the general limit is generous.
+const MINUTE = 60 * 1000;
+const limits = {
+  api: new RateLimiter({ max: 1200, windowMs: MINUTE }), // every API call
+  // Roll number lookups and joins. A full exam hall behind one router logs in at once, so this is roomy;
+  // seat keys (32^8 possibilities) still cannot be guessed at this rate.
+  login: new RateLimiter({ max: 300, windowMs: MINUTE }),
+  rooms: new RateLimiter({ max: 20, windowMs: 60 * MINUTE }), // teacher rooms created
+  practice: new RateLimiter({ max: 30, windowMs: 10 * MINUTE }), // practice rooms created
+};
+const clientAddress = (req) => String(req.socket.remoteAddress || "");
+function limit(name, req) {
+  if (!limits[name].take(clientAddress(req))) throw new HttpError(429, "Too many requests from this computer. Wait a minute and try again.");
+}
+
 const header = (req, name) => String(req.headers[name] || "");
 const sessionOf = (req) => store.sessionForToken(header(req, "x-session-token"));
-const roomOf = (req, code) => store.checkPin(code, header(req, "x-room-pin"));
+const roomOf = (req, code) => store.checkPin(code, header(req, "x-room-pin"), clientAddress(req));
 
 async function transcribeAudio(req) {
   const s = sessionOf(req);
@@ -137,7 +155,24 @@ const routes = [
   },
 
   // Teacher and invigilator (everything except creating a room needs the room PIN)
-  { method: "POST", pattern: /^\/api\/rooms$/, run: async (req) => store.createRoom(await readJson(req)) },
+  {
+    method: "POST",
+    pattern: /^\/api\/rooms$/,
+    run: async (req) => {
+      limit("rooms", req);
+      // An uploaded paper with spoken forms and given data can be larger than an ordinary request.
+      return store.createRoom({ ...(await readJson(req, 512 * 1024)), practice: false });
+    },
+  },
+  // How a pasted or uploaded paper is encoded, before the room is created. Nothing is saved.
+  {
+    method: "POST",
+    pattern: /^\/api\/paper-preview$/,
+    run: async (req) => {
+      const body = await readJson(req, 512 * 1024);
+      return parsePaper({ text: body.paperText, lang: body.paperLang || "en", title: body.title });
+    },
+  },
   { method: "GET", pattern: /^\/api\/rooms\/([A-Za-z0-9]{6})$/, run: (req, m) => store.roomView(roomOf(req, m[1])) },
   {
     method: "GET",
@@ -145,6 +180,19 @@ const routes = [
     run: (req, m) => store.scriptView(store.sessionAtSeat(roomOf(req, m[1]), Number(m[2]))),
   },
   { method: "GET", pattern: /^\/api\/rooms\/([A-Za-z0-9]{6})\/scripts$/, run: (req, m) => store.allScripts(roomOf(req, m[1])) },
+  // The invigilator's links for seats from..to, each carrying that seat's key.
+  {
+    method: "GET",
+    pattern: /^\/api\/rooms\/([A-Za-z0-9]{6})\/seat-keys$/,
+    run: (req, m, url) => {
+      const room = roomOf(req, m[1]);
+      const from = Math.max(1, Number(url.searchParams.get("from")) || 1);
+      const to = Math.min(500, from + 99, Number(url.searchParams.get("to")) || from + 3);
+      const seats = [];
+      for (let seat = from; seat <= to; seat++) seats.push({ seat, key: store.seatKey(room.code, seat) });
+      return { seats };
+    },
+  },
   {
     method: "POST",
     pattern: /^\/api\/rooms\/([A-Za-z0-9]{6})\/seats\/(\d{1,3})\/ack$/,
@@ -154,21 +202,29 @@ const routes = [
     },
   },
 
-  // A seat being prepared, and voice login (room code only: it is not secret, and these reveal no answers)
+  // A seat being prepared (room code only: it is printed on every seat and reveals no names).
   { method: "GET", pattern: /^\/api\/rooms\/([A-Za-z0-9]{6})\/info$/, run: (req, m) => store.roomInfo(store.room(m[1])) },
+  // Voice login needs the seat's key too, because the answer says the student's name.
   {
     method: "POST",
     pattern: /^\/api\/rooms\/([A-Za-z0-9]{6})\/lookup$/,
-    run: async (req, m) => store.lookupStudent(store.room(m[1]), await readJson(req)),
+    run: async (req, m) => {
+      limit("login", req);
+      const room = store.room(m[1]);
+      const body = await readJson(req);
+      store.checkSeatKey(room, body.seat, body.key);
+      return store.lookupStudent(room, body);
+    },
   },
   // One-click practice room from the start page: a demo paper (the mixed one, or a subject), no class list.
   {
     method: "POST",
     pattern: /^\/api\/practice$/,
     run: async (req) => {
+      limit("practice", req);
       const body = await readJson(req).catch(() => ({}));
       const { code } = store.createRoom({ practice: true, demo: body && body.paper });
-      return { room: code, seat: 1 };
+      return { room: code, seat: 1, key: store.seatKey(code, 1) };
     },
   },
 
@@ -177,6 +233,7 @@ const routes = [
     method: "POST",
     pattern: /^\/api\/join$/,
     run: async (req) => {
+      limit("login", req);
       const { token, session } = store.join(await readJson(req));
       return { token, view: store.candidateView(session) };
     },
@@ -238,6 +295,13 @@ const server = http.createServer(async (req, res) => {
 async function handleRequest(req, res) {
   const url = new URL(req.url, "http://localhost");
   if (url.pathname.startsWith("/api/")) {
+    const who = clientAddress(req);
+    if (!limits.api.take(who)) {
+      return send(res, 429, JSON.stringify({ error: "Too many requests from this computer. Wait a minute and try again." }), {
+        "Content-Type": TYPES[".json"],
+        "Retry-After": String(limits.api.retryAfter(who)),
+      });
+    }
     const matches = routes.filter((r) => r.pattern.test(url.pathname));
     const route = matches.find((r) => r.method === req.method);
     if (!route) {

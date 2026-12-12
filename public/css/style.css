@@ -301,6 +301,11 @@ details.fallback[open] > summary { color: var(--ink); }
 }
 .q-text { margin: 12px 0 0; font-family: var(--serif); font-size: clamp(1.45rem, 3vw, 2.1rem); line-height: 1.3; }
 .q-text[lang="hi"], .q-text[lang="mr"] { font-family: var(--deva); line-height: 1.5; }
+.sq .given { margin: 4px 0 8px; font-size: 0.95em; }
+.q-given { margin: 10px 0 0; padding-left: 1.2em; font-size: 1.15rem; line-height: 1.5; }
+.paper-preview { margin: 0; padding-left: 1.4em; }
+.paper-preview li { margin: 0 0 8px; }
+.paper-preview .sub { display: block; font-size: 0.9em; opacity: 0.75; }
 .reading { box-shadow: 0 0 0 3px var(--accent); }
 p.reading { background: var(--accent-soft); box-shadow: none; border-radius: 8px; }
 .pending { padding: 14px 18px; border-radius: 14px; background: var(--accent); color: var(--accent-ink); font-weight: 650; }

@@ -69,6 +69,12 @@ const PHRASES = {
     "padh ke sunao", "padhkar sunao", "जवाब सुनाओ", "उत्तर सुनाओ", "उत्तर पढ़ो", "जवाब पढ़ो",
     "मेरा उत्तर पढ़ो", "मेरा जवाब सुनाओ", "पढ़कर सुनाओ", "पढ़ के सुनाओ", "रीड बैक",
   ],
+  // The data or constants a question gives ("h = 20 m", "g = 9.8 m/s²"), read again on demand.
+  given: [
+    "given data", "read the data", "read given data", "read the given data", "given values", "read constants",
+    "read the constants", "diya hua", "diya gaya data", "दिया हुआ", "दिया गया", "दिए गए आँकड़े", "दिए गए आंकड़े", "आँकड़े पढ़ो",
+    "आंकड़े पढ़ो", "डेटा पढ़ो",
+  ],
   last: [
     "read last", "read last sentence", "read last line", "what did i say", "aakhri line padho",
     "आखिरी वाक्य पढ़ो", "आखिरी लाइन पढ़ो", "आखिरी वाक्य सुनाओ", "आखिरी लाइन सुनाओ",
@@ -115,6 +121,7 @@ const PHRASES = {
 // students actually use ("நெக்ஸ்ட்" for "next").
 const NATIVE = {
   ta: {
+    given: ["கொடுக்கப்பட்ட தரவு", "தரவைப் படி"], // machine translation, not native-checked
     next: ["அடுத்த கேள்வி", "அடுத்தது", "நெக்ஸ்ட்"],
     previous: ["முந்தைய கேள்வி", "முந்தையது", "பின்னால்"],
     question: ["கேள்வியை மீண்டும் படி", "மீண்டும் சொல்", "மீண்டும்"],
@@ -130,6 +137,7 @@ const NATIVE = {
     cancel: ["இல்லை", "வேண்டாம்"],
   },
   te: {
+    given: ["ఇచ్చిన దత్తాంశం", "దత్తాంశం చదువు"], // machine translation, not native-checked
     next: ["తదుపరి ప్రశ్న", "తర్వాతి ప్రశ్న", "తర్వాత", "నెక్స్ట్"],
     previous: ["మునుపటి ప్రశ్న", "వెనక్కి"],
     question: ["ప్రశ్న మళ్ళీ చదువు", "మళ్ళీ చెప్పు", "మళ్ళీ"],
@@ -145,6 +153,7 @@ const NATIVE = {
     cancel: ["కాదు", "వద్దు"],
   },
   kn: {
+    given: ["ಕೊಟ್ಟಿರುವ ದತ್ತಾಂಶ", "ದತ್ತಾಂಶ ಓದಿ"], // machine translation, not native-checked
     next: ["ಮುಂದಿನ ಪ್ರಶ್ನೆ", "ಮುಂದೆ", "ನೆಕ್ಸ್ಟ್"],
     previous: ["ಹಿಂದಿನ ಪ್ರಶ್ನೆ", "ಹಿಂದೆ"],
     question: ["ಪ್ರಶ್ನೆ ಮತ್ತೆ ಓದು", "ಮತ್ತೆ ಹೇಳು", "ಮತ್ತೆ"],
@@ -160,6 +169,7 @@ const NATIVE = {
     cancel: ["ಇಲ್ಲ", "ಬೇಡ"],
   },
   ml: {
+    given: ["തന്നിരിക്കുന്ന വിവരങ്ങൾ", "വിവരങ്ങൾ വായിക്കുക"], // machine translation, not native-checked
     next: ["അടുത്ത ചോദ്യം", "അടുത്തത്", "നെക്സ്റ്റ്"],
     previous: ["മുമ്പത്തെ ചോദ്യം", "പിന്നോട്ട്"],
     question: ["ചോദ്യം വീണ്ടും വായിക്കൂ", "വീണ്ടും പറയൂ", "വീണ്ടും"],
@@ -175,6 +185,7 @@ const NATIVE = {
     cancel: ["ഇല്ല", "വേണ്ട"],
   },
   bn: {
+    given: ["প্রদত্ত তথ্য", "তথ্য পড়ো"], // machine translation, not native-checked
     next: ["পরের প্রশ্ন", "পরেরটা", "নেক্সট"],
     previous: ["আগের প্রশ্ন", "পিছনে"],
     question: ["প্রশ্নটা আবার পড়ো", "আবার বলো", "আবার"],
@@ -190,6 +201,7 @@ const NATIVE = {
     cancel: ["না", "থাক"],
   },
   mr: {
+    given: ["दिलेली माहिती", "माहिती वाचा"], // machine translation, not native-checked
     next: ["पुढचा प्रश्न", "पुढील प्रश्न", "पुढचा", "पुढे", "पुढे जा"],
     previous: ["मागचा प्रश्न", "मागील प्रश्न", "मागचा", "मागे", "मागे जा"],
     question: ["प्रश्न पुन्हा वाचा", "प्रश्न परत वाचा", "प्रश्न ऐका", "प्रश्न ऐकवा", "पुन्हा सांगा", "परत सांगा", "पुन्हा"],
@@ -211,6 +223,7 @@ const NATIVE = {
     cancel: ["नाही", "नको", "चूक"],
   },
   gu: {
+    given: ["આપેલી માહિતી", "માહિતી વાંચો"], // machine translation, not native-checked
     next: ["આગળનો પ્રશ્ન", "આગળ", "નેક્સ્ટ"],
     previous: ["પાછળનો પ્રશ્ન", "પાછળ"],
     question: ["પ્રશ્ન ફરી વાંચો", "ફરીથી બોલો", "ફરીથી"],
@@ -344,7 +357,7 @@ export const COMMAND_TYPES = [...Object.keys(PHRASES)];
 export const COMMAND_PHRASES = LOOKUP;
 
 const ALWAYS = [
-  "next", "previous", "question", "answer", "last", "delete", "paragraph", "time", "slower", "faster", "help",
+  "next", "previous", "question", "answer", "given", "last", "delete", "paragraph", "time", "slower", "faster", "help",
   "stop", "submit", "call", "screenOff", "screenOn",
 ];
 
@@ -485,7 +498,10 @@ export function parseDelete(raw) {
 // Only in English: Indian languages repeat words on purpose (धीरे धीरे, कभी कभी, ಬೇರೆ ಬೇರೆ), so
 // those keep every word. Typed answers are never changed.
 const FILLER_SOUNDS = new Set(["um", "umm", "uhm", "uh", "uhh", "er", "erm", "hmm", "hm", "mm", "mmm", "ah", "eh"]);
-const FILLER_SOUNDS_INDIC = new Set(["हम्म", "उम्म", "अं"]);
+const FILLER_SOUNDS_INDIC = new Set(["हम्म", "उम्म", "अं", "उम", "उह", "अम्म", "ऊं"]);
+// The same sounds stretched out, as a speech engine writes a long pause: "ummm", "uhhh", "hmmmm", "errr".
+const FILLER_STRETCHED = /^(u+m+|u+h+|u+h+m+|e+r+m*|h+m+|m{2,}|a+h+|e+h+)$/;
+const isFiller = (word) => FILLER_SOUNDS.has(word) || FILLER_STRETCHED.test(word);
 // Words that are said twice on purpose.
 const KEEP_TWICE = new Set(["very", "had", "that", "so", "bye", "no", "yes", "really", "far", "long", "again", "is", "many", "more"]);
 // "twenty twenty", "2 2 5": numbers are said twice on purpose too.
@@ -495,8 +511,8 @@ const bare = (word) => word.toLowerCase().replace(/[^\p{L}\p{N}']/gu, "");
 
 export function cleanSpeech(raw, lang) {
   let words = String(raw || "").trim().split(/\s+/).filter(Boolean);
-  if (lang !== "en") return words.filter((w) => !FILLER_SOUNDS_INDIC.has(w)).join(" ");
-  words = words.filter((w) => !FILLER_SOUNDS.has(bare(w)));
+  if (lang !== "en") return words.filter((w) => !FILLER_SOUNDS_INDIC.has(w) && !isFiller(bare(w))).join(" ");
+  words = words.filter((w) => !isFiller(bare(w)));
   words = words.filter((w, i) => {
     const start = /^([a-z]+)-$/i.exec(w);
     return !(start && words[i + 1] && bare(words[i + 1]).startsWith(start[1].toLowerCase()));
@@ -519,17 +535,30 @@ export function cleanSpeech(raw, lang) {
 }
 
 // context.started: the exam clock is running. context.asking: the app has just asked a yes or no question.
+// "yes yes", "haan haan haan", "next next": a command said more than once is still that command.
+// Only when the WHOLE utterance is one phrase repeated; a sentence is never shortened.
+export function onceOf(key) {
+  const words = key.split(" ");
+  for (let size = 1; size <= words.length / 2; size++) {
+    if (words.length % size) continue;
+    if (words.every((w, i) => w === words[i % size])) return words.slice(0, size).join(" ");
+  }
+  return key;
+}
+
 export function parse(raw, context = {}) {
   const text = normalize(raw);
   if (!text) return { kind: "empty" };
   const key = fold(raw);
+  const once = onceOf(key);
+  const has = (type) => LOOKUP[type].has(key) || LOOKUP[type].has(once);
   const command = (type) => ({ kind: "command", type });
-  if (!context.started && LOOKUP.start.has(key)) return command("start");
+  if (!context.started && has("start")) return command("start");
   if (context.asking || context.pendingSubmit) {
-    if (LOOKUP.confirm.has(key)) return command("confirm");
-    if (LOOKUP.cancel.has(key)) return command("cancel");
+    if (has("confirm")) return command("confirm");
+    if (has("cancel")) return command("cancel");
   }
-  for (const type of ALWAYS) if (LOOKUP[type].has(key)) return command(type);
+  for (const type of ALWAYS) if (has(type)) return command(type);
   const n = parseGoto(text);
   if (n) return { kind: "command", type: "goto", n };
   const lines = parseDelete(raw);

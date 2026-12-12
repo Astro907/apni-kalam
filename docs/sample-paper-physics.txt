@@ -1,0 +1,11 @@
+1. State Newton's first law of motion. [2]
+2. A ball is dropped from a height of 20 m. Find the time it takes to reach the ground. [3]
+type: numerical
+say: A ball is dropped from a height of twenty metres. Find the time it takes to reach the ground.
+given: h = 20 m | height, twenty metres
+constant: g = 9.8 m/s² | g, nine point eight metres per second squared
+3. A car moves at 30 m/s for 5 s. How far does it travel? [3]
+type: numerical
+say: A car moves at thirty metres per second for five seconds. How far does it travel?
+given: v = 30 m/s | speed, thirty metres per second
+given: t = 5 s | time, five seconds

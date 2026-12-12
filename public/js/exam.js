@@ -1,5 +1,5 @@
 // The student's exam seat, built to be used without seeing it.
-// The invigilator prepares the seat once (room code and seat number). After that the student
+// The invigilator prepares the seat once (room code, seat number and seat key). After that the student
 // needs one key, Space, and their voice: they log in by saying their roll number, hear each
 // question, speak their answers and hear them read back. A student who cannot use a keyboard
 // gets hands-free mode. Everything on screen is for low-vision students and the invigilator.
@@ -28,6 +28,8 @@ const hash = new URLSearchParams(location.hash.slice(1));
 let token = hash.get("t");
 let roomCode = (hash.get("room") || "").trim().toUpperCase();
 let seatNo = Number(hash.get("seat")) || null;
+// The seat's own key, from the link the invigilator opened. Without it this seat cannot log anyone in.
+let seatKey = (hash.get("key") || "").trim().toUpperCase();
 
 let mode = "none"; // setup, ready, login, gate, intro, exam, done
 let uiLang = "en";
@@ -311,6 +313,9 @@ function render() {
   $("q-marks").hidden = !q.marks;
   $("q-text").textContent = q.text;
   $("q-text").lang = view.paperLang;
+  // Given data on screen too, for low-vision students and the invigilator.
+  $("q-given").replaceChildren(...(q.given || []).map((g) => h("li", { lang: view.paperLang }, g.text)));
+  $("q-given").hidden = !q.given?.length;
 
   $("q-nav").replaceChildren(
     ...view.questions.map((x, i) => {
@@ -372,6 +377,8 @@ function setCurtain(on) {
 function showSetup() {
   mode = "setup";
   if (roomCode) $("setup-room").value = roomCode;
+  if (seatNo) $("setup-seat").value = seatNo;
+  if (seatKey) $("setup-key").value = seatKey;
   $("setup-handsfree").checked = settings.handsFree;
   show("setup");
   (roomCode ? $("setup-seat") : $("setup-room")).focus();
@@ -383,8 +390,10 @@ async function prepareSeat(e) {
   error.textContent = "";
   const room = $("setup-room").value.trim().toUpperCase();
   const seat = Number($("setup-seat").value);
+  const key = $("setup-key").value.trim().toUpperCase();
   if (!/^[A-Z0-9]{6}$/.test(room)) return (error.textContent = "The room code has 6 letters and numbers.");
   if (!Number.isInteger(seat) || seat < 1 || seat > 500) return (error.textContent = "The seat must be a number from 1 to 500.");
+  if (!/^[A-Z0-9]{8}$/.test(key)) return (error.textContent = "The seat key has 8 letters and numbers. It is on the invigilator's screen, next to the seat number.");
   try {
     info = await api("/api/rooms/" + room + "/info");
   } catch (err) {
@@ -394,7 +403,8 @@ async function prepareSeat(e) {
   saveSettings(SETTINGS_KEY, settings);
   roomCode = room;
   seatNo = seat;
-  history.replaceState(null, "", "#room=" + room + "&seat=" + seat);
+  seatKey = key;
+  history.replaceState(null, "", "#room=" + room + "&seat=" + seat + "&key=" + key);
   // Ask for the microphone now, so the invigilator answers the browser's question, not the student.
   if (!window.isSecureContext) {
     return showReady(
@@ -511,7 +521,7 @@ async function handleLogin(text) {
 
   if (loginStep === "roll") {
     try {
-      candidate = await api("/api/rooms/" + roomCode + "/lookup", { method: "POST", body: { spoken: text } });
+      candidate = await api("/api/rooms/" + roomCode + "/lookup", { method: "POST", body: { spoken: text, seat: seatNo, key: seatKey } });
     } catch (err) {
       return say([err.message, T.askRollAgain]);
     }
@@ -571,6 +581,7 @@ async function joinSeat() {
       body: {
         room: roomCode,
         seat: seatNo,
+        key: seatKey,
         roll: candidate.roll,
         name: candidate.name,
         lang: candidate.lang,
@@ -596,7 +607,10 @@ async function typedLogin(e) {
   const roll = $("typed-roll").value.trim();
   if (!roll) return;
   try {
-    candidate = await api("/api/rooms/" + roomCode + "/lookup", { method: "POST", body: { spoken: roll, typed: true } });
+    candidate = await api("/api/rooms/" + roomCode + "/lookup", {
+      method: "POST",
+      body: { spoken: roll, typed: true, seat: seatNo, key: seatKey },
+    });
   } catch (err) {
     $("typed-error").textContent = err.message;
     return;
@@ -851,6 +865,11 @@ async function stopListening() {
     if (settings.handsFree) return autoListen(); // silence is normal in hands-free mode
     return say(T.notHeard);
   }
+  // In an answer, words the speech engine was unsure of are not written: a scribe asks again.
+  if (mode === "exam" && engine.unclear?.()) {
+    $("interim").textContent = text;
+    return say(T.unclear);
+  }
   await handleHeard(text, "voice");
 }
 
@@ -903,7 +922,14 @@ function spokenQuestion(q) {
 
 function readQuestion() {
   const q = currentQ();
-  return say([questionIntro(q), spokenQuestion(q)], $("q-card"));
+  return say([questionIntro(q), spokenQuestion(q), q.given?.length ? T.hasGiven : ""], $("q-card"));
+}
+
+// The data and constants the paper gives for this question, read one by one in their spoken form.
+function readGiven(q) {
+  if (!q.given?.length) return say(T.noGiven);
+  const lang = view.readLang || view.paperLang;
+  return say([T.givenIntro, ...q.given.map((g) => ({ text: g.spoken || g.text, lang }))], $("q-card"));
 }
 
 function goTo(i) {
@@ -940,6 +966,8 @@ async function run(command) {
     case "start":
     case "question":
       return readQuestion();
+    case "given":
+      return readGiven(q);
     case "answer": {
       const paras = paragraphs(itemsOf(q));
       return say(paras.length ? [T.yourAnswer, ...paras.map(answerPiece)] : T.nothingWritten, $("answer-card"));
@@ -1293,7 +1321,7 @@ async function init() {
     }
     return showGate();
   }
-  if (roomCode && seatNo) return showReady();
+  if (roomCode && seatNo && seatKey) return showReady();
   showSetup();
 }
 

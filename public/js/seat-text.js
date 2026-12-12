@@ -38,6 +38,10 @@ export const TEXT = {
     notHeard: "I did not hear anything. Press Space twice, speak, then press Space once.",
     tapHint: "To speak, press Space twice.",
     nothingWritten: "Nothing is written for this question yet.",
+    unclear: "I did not hear that clearly, so I did not write it. Please say it again.",
+    hasGiven: "This question gives you data. Say given data to hear it again.",
+    givenIntro: "Given data.",
+    noGiven: "This question gives no data.",
     yourAnswer: "Your answer:",
     deleted: "Deleted:",
     deletedLines: "Deleted {n} lines.",
@@ -141,6 +145,10 @@ export const TEXT = {
     notHeard: "कुछ सुनाई नहीं दिया। स्पेस दो बार दबाइए, बोलिए, फिर स्पेस एक बार दबाइए।",
     tapHint: "बोलने के लिए स्पेस दो बार दबाइए।",
     nothingWritten: "इस प्रश्न का अभी कुछ नहीं लिखा है।",
+    unclear: "यह साफ़ सुनाई नहीं दिया, इसलिए मैंने नहीं लिखा। कृपया दोबारा बोलिए।",
+    hasGiven: "इस प्रश्न में आँकड़े दिए गए हैं। दोबारा सुनने के लिए कहिए दिया हुआ।",
+    givenIntro: "दिए गए आँकड़े।",
+    noGiven: "इस प्रश्न में कोई आँकड़े नहीं दिए गए हैं।",
     yourAnswer: "आपका उत्तर:",
     deleted: "हटाया गया:",
     deletedLines: "{n} लाइनें हटा दी गईं।",
@@ -245,6 +253,11 @@ export const TEXT = {
     notHeard: "काहीच ऐकू आले नाही. स्पेस दोनदा दाबा, बोला, मग स्पेस एकदा दाबा.",
     tapHint: "बोलण्यासाठी स्पेस दोनदा दाबा.",
     nothingWritten: "या प्रश्नासाठी अजून काहीही लिहिलेले नाही.",
+    unclear: "हे स्पष्ट ऐकू आले नाही, म्हणून मी लिहिले नाही. कृपया पुन्हा बोला.", // machine translation, not native-checked
+    // hasGiven, givenIntro, noGiven: machine translation, not native-checked
+    hasGiven: "या प्रश्नात माहिती दिलेली आहे. पुन्हा ऐकण्यासाठी म्हणा दिलेली माहिती.",
+    givenIntro: "दिलेली माहिती.",
+    noGiven: "या प्रश्नात कोणतीही माहिती दिलेली नाही.",
     yourAnswer: "तुमचे उत्तर:",
     deleted: "खोडले:",
     deletedLines: "{n} ओळी खोडल्या.",
@@ -349,6 +362,11 @@ export const TEXT = {
     notHeard: "ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. ಸ್ಪೇಸ್ ಅನ್ನು ಎರಡು ಬಾರಿ ಒತ್ತಿ, ಮಾತನಾಡಿ, ನಂತರ ಸ್ಪೇಸ್ ಅನ್ನು ಒಮ್ಮೆ ಒತ್ತಿ.",
     tapHint: "ಮಾತನಾಡಲು ಸ್ಪೇಸ್ ಅನ್ನು ಎರಡು ಬಾರಿ ಒತ್ತಿ.",
     nothingWritten: "ಈ ಪ್ರಶ್ನೆಗೆ ಇನ್ನೂ ಏನೂ ಬರೆದಿಲ್ಲ.",
+    unclear: "ಇದು ಸ್ಪಷ್ಟವಾಗಿ ಕೇಳಿಸಲಿಲ್ಲ, ಹಾಗಾಗಿ ನಾನು ಬರೆಯಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ.", // machine translation, not native-checked
+    // hasGiven, givenIntro, noGiven: machine translation, not native-checked
+    hasGiven: "ಈ ಪ್ರಶ್ನೆಯಲ್ಲಿ ದತ್ತಾಂಶ ಕೊಡಲಾಗಿದೆ. ಮತ್ತೆ ಕೇಳಲು ಕೊಟ್ಟಿರುವ ದತ್ತಾಂಶ ಎಂದು ಹೇಳಿ.",
+    givenIntro: "ಕೊಟ್ಟಿರುವ ದತ್ತಾಂಶ.",
+    noGiven: "ಈ ಪ್ರಶ್ನೆಯಲ್ಲಿ ಯಾವುದೇ ದತ್ತಾಂಶ ಕೊಟ್ಟಿಲ್ಲ.",
     yourAnswer: "ನಿಮ್ಮ ಉತ್ತರ:",
     deleted: "ಅಳಿಸಲಾಗಿದೆ:",
     deletedLines: "{n} ಸಾಲುಗಳನ್ನು ಅಳಿಸಲಾಗಿದೆ.",
@@ -453,6 +471,11 @@ export const TEXT = {
     notHeard: "எதுவும் கேட்கவில்லை. ஸ்பேஸை இரண்டு முறை அழுத்தி, பேசி, பிறகு ஸ்பேஸை ஒரு முறை அழுத்துங்கள்.",
     tapHint: "பேச, ஸ்பேஸை இரண்டு முறை அழுத்துங்கள்.",
     nothingWritten: "இந்தக் கேள்விக்கு இன்னும் எதுவும் எழுதப்படவில்லை.",
+    unclear: "இது தெளிவாகக் கேட்கவில்லை, அதனால் நான் எழுதவில்லை. மீண்டும் சொல்லுங்கள்.", // machine translation, not native-checked
+    // hasGiven, givenIntro, noGiven: machine translation, not native-checked
+    hasGiven: "இந்தக் கேள்வியில் தரவு கொடுக்கப்பட்டுள்ளது. மீண்டும் கேட்க, கொடுக்கப்பட்ட தரவு என்று சொல்லுங்கள்.",
+    givenIntro: "கொடுக்கப்பட்ட தரவு.",
+    noGiven: "இந்தக் கேள்வியில் தரவு எதுவும் கொடுக்கப்படவில்லை.",
     yourAnswer: "உங்கள் பதில்:",
     deleted: "நீக்கப்பட்டது:",
     deletedLines: "{n} வரிகள் நீக்கப்பட்டன.",

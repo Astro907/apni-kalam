@@ -29,7 +29,7 @@ test("a full exam: the script is rebuilt from the log", () => {
   const { store, code, pin } = setup();
   assert.match(code, /^[A-Z2-9]{6}$/);
   assert.match(pin, /^\d{6}$/);
-  const { token } = store.join({ room: code, seat: 1, roll: "R101", name: "Priya", lang: "en" });
+  const { token } = store.join({ room: code, seat: 1, key: store.seatKey(code, 1), roll: "R101", name: "Priya", lang: "en" });
   const s = store.sessionForToken(token);
 
   assert.equal(store.candidateView(s).questions.length, 0, "questions stay hidden before the start");
@@ -57,7 +57,7 @@ test("a full exam: the script is rebuilt from the log", () => {
 
 test("the server clock ends the exam, whatever the device says", () => {
   const { now, store, code } = setup();
-  const { token } = store.join({ room: code, seat: 2, roll: "R102" });
+  const { token } = store.join({ room: code, seat: 2, key: store.seatKey(code, 2), roll: "R102" });
   const s = store.sessionForToken(token);
   store.apply(s, { type: "start" });
   now.advance(81 * 60000);
@@ -76,10 +76,10 @@ test("wrong PINs lock the room for a minute", () => {
 
 test("seats and roll numbers cannot be taken twice; rejoining cuts off the old device", () => {
   const { store, code } = setup();
-  const first = store.join({ room: code, seat: 3, roll: "R1" });
-  assert.throws(() => store.join({ room: code, seat: 3, roll: "R2" }), /already taken/);
-  assert.throws(() => store.join({ room: code, seat: 4, roll: "R1" }), /already seated/);
-  const again = store.join({ room: code, seat: 3, roll: "R1" });
+  const first = store.join({ room: code, seat: 3, key: store.seatKey(code, 3), roll: "R1" });
+  assert.throws(() => store.join({ room: code, seat: 3, key: store.seatKey(code, 3), roll: "R2" }), /already taken/);
+  assert.throws(() => store.join({ room: code, seat: 4, key: store.seatKey(code, 4), roll: "R1" }), /already logged in at another seat/);
+  const again = store.join({ room: code, seat: 3, key: store.seatKey(code, 3), roll: "R1" });
   assert.notEqual(again.token, first.token);
   assert.throws(() => store.sessionForToken(first.token), /not found/);
   assert.equal(store.sessionForToken(again.token).seat, 3);
@@ -87,8 +87,8 @@ test("seats and roll numbers cannot be taken twice; rejoining cuts off the old d
 
 test("the room view flags copying between seats", () => {
   const { now, store, code, pin } = setup();
-  const a = store.sessionForToken(store.join({ room: code, seat: 1, roll: "A1" }).token);
-  const b = store.sessionForToken(store.join({ room: code, seat: 2, roll: "B2" }).token);
+  const a = store.sessionForToken(store.join({ room: code, seat: 1, key: store.seatKey(code, 1), roll: "A1" }).token);
+  const b = store.sessionForToken(store.join({ room: code, seat: 2, key: store.seatKey(code, 2), roll: "B2" }).token);
   store.apply(a, { type: "start" });
   store.apply(b, { type: "start" });
   const line = "Photosynthesis is how green plants use sunlight water and carbon dioxide to make their own food.";
@@ -103,7 +103,7 @@ test("the room view flags copying between seats", () => {
 
 test("editing the stored log afterwards is detected", () => {
   const { store, code } = setup();
-  const s = store.sessionForToken(store.join({ room: code, seat: 1, roll: "R1" }).token);
+  const s = store.sessionForToken(store.join({ room: code, seat: 1, key: store.seatKey(code, 1), roll: "R1" }).token);
   store.apply(s, { type: "start" });
   store.apply(s, { type: "dictate", q: s.order[0], text: "Original words." });
   s.events[s.events.length - 1].text = "Changed words.";

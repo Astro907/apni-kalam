@@ -78,9 +78,9 @@ test("voice login with a class list, then the answer language and paper language
   const found = store.lookupStudent(room, { spoken: "one zero three" });
   assert.deepEqual(found, { roll: "R103", name: "Kavya", lang: "ta", known: true });
   assert.throws(() => store.lookupStudent(room, { spoken: "999" }), /not on the list/);
-  assert.throws(() => store.join({ room: code, seat: 9, roll: "R999" }), /not on the list/);
+  assert.throws(() => store.join({ room: code, seat: 9, key: store.seatKey(code, 9), roll: "R999" }), /not on the list/);
 
-  const s = store.sessionForToken(store.join({ room: code, seat: 1, roll: "r103" }).token);
+  const s = store.sessionForToken(store.join({ room: code, seat: 1, key: store.seatKey(code, 1), roll: "r103" }).token);
   assert.equal(s.roll, "R103");
   assert.equal(s.lang, "ta");
   assert.equal(s.uiLang, "ta", "a Tamil student hears the instructions in Tamil");
@@ -89,7 +89,7 @@ test("voice login with a class list, then the answer language and paper language
   assert.equal(store.candidateView(s).questions[0].text.startsWith("What is"), true);
   assert.equal(Date.parse(s.endsAt) - Date.parse(s.startedAt), 40 * 60000);
 
-  const hindi = store.sessionForToken(store.join({ room: code, seat: 2, roll: "R101" }).token);
+  const hindi = store.sessionForToken(store.join({ room: code, seat: 2, key: store.seatKey(code, 2), roll: "R101" }).token);
   assert.equal(hindi.uiLang, "hi");
   assert.equal(store.roomView(room).waiting.length, 0);
 });
@@ -97,7 +97,7 @@ test("voice login with a class list, then the answer language and paper language
 test("a call reaches the invigilator and stays until it is marked attended", () => {
   const store = new Store();
   const { code, pin } = store.createRoom();
-  const s = store.sessionForToken(store.join({ room: code, seat: 4, roll: "R4", lang: "en" }).token);
+  const s = store.sessionForToken(store.join({ room: code, seat: 4, key: store.seatKey(code, 4), roll: "R4", lang: "en" }).token);
   store.apply(s, { type: "check", mic: true, voice: false, engine: "browser" });
   store.apply(s, { type: "call" });
   store.apply(s, { type: "call" }); // a second call within 10 seconds is not logged again
@@ -116,7 +116,7 @@ test("practice rooms disappear after 12 hours", () => {
   let t = Date.UTC(2026, 10, 30, 8, 0, 0);
   const store = new Store({ now: () => t });
   const { code } = store.createRoom({ practice: true });
-  store.join({ room: code, seat: 1, roll: "P1" });
+  store.join({ room: code, seat: 1, key: store.seatKey(code, 1), roll: "P1" });
   t += 13 * 60 * 60 * 1000;
   store.createRoom();
   assert.throws(() => store.room(code), /No exam room/);
@@ -127,7 +127,7 @@ test("the demo paper shows in each student's own language, and is read aloud in 
   const store = new Store();
   const { code } = store.createRoom();
   const join = (seat, roll, lang, speaks) =>
-    store.sessionForToken(store.join({ room: code, seat, roll, lang, speaks }).token);
+    store.sessionForToken(store.join({ room: code, seat, key: store.seatKey(code, seat), roll, lang, speaks }).token);
   const everyVoice = ["en", "hi", "mr", "bn", "ta", "te", "kn", "ml", "gu"];
 
   // Marathi: instructions, buttons and paper all in Marathi (a Hindi voice can read it).
@@ -177,7 +177,7 @@ test("Science is answered in the student's own language, a language paper in its
   const five = ["en", "hi", "mr", "kn", "ta"];
   const seatIn = (demo, lang, speaks = five) => {
     const { code } = store.createRoom({ demo });
-    return store.sessionForToken(store.join({ room: code, seat: 1, roll: "101", lang, speaks }).token);
+    return store.sessionForToken(store.join({ room: code, seat: 1, key: store.seatKey(code, 1), roll: "101", lang, speaks }).token);
   };
 
   // Science in Kannada: instructions, paper and answers all in Kannada.
@@ -224,6 +224,6 @@ test("a teacher's own language paper is answered in the language of its question
   assert.equal(parsePaper({ text: "What is gravity? [2]", lang: "en" }).answerLang, undefined);
   const store = new Store();
   const { code } = store.createRoom({ paperText: "ಒಂದು ಪತ್ರ ಬರೆಯಿರಿ. [5]", paperLang: "kn", languagePaper: true });
-  const s = store.sessionForToken(store.join({ room: code, seat: 1, roll: "7", lang: "hi" }).token);
+  const s = store.sessionForToken(store.join({ room: code, seat: 1, key: store.seatKey(code, 1), roll: "7", lang: "hi" }).token);
   assert.equal(s.lang, "kn");
 });

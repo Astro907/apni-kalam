@@ -38,8 +38,12 @@
             <p id="f-extra" class="live-note" aria-live="polite"></p>
             <div class="choices" role="radiogroup" aria-label="Which questions">
               <label class="choice"><input type="radio" name="paper" value="demo" checked><strong>Demo paper</strong><span>Ready-made Class 10 papers: a mixed paper, Science, History, Geography, or a language paper. Good for a first try.</span></label>
-              <label class="choice"><input type="radio" name="paper" value="own"><strong>My own questions</strong><span>Paste them in, one per line, with marks in brackets.</span></label>
+              <label class="choice"><input type="radio" name="paper" value="own"><strong>My own questions</strong><span>Upload a question paper file, or paste the questions in, one per line, with marks in brackets.</span></label>
             </div>
+            <label class="field upload"><span>Upload a question paper</span>
+              <input id="f-paper-file" type="file" accept=".txt,.md,text/plain">
+              <span class="hint">A plain text (.txt) file, one question per line. Numerical questions can carry their data: see the format under "My own questions". The paper opens below, where you can check and edit it.</span>
+            </label>
             <label class="field" id="demo-pick"><span>Which demo paper</span>
               <select id="f-demo">
               <option value="mixed">Class 10 mixed paper, in any language</option>
@@ -56,9 +60,14 @@
             </label>
             <div id="own-paper" class="stack" hidden>
               <label class="field"><span>Questions, one per line</span>
-                <textarea id="f-paper" rows="8" spellcheck="true" placeholder="1. What is photosynthesis? [3]&#10;2. Name two rivers of India. [2]&#10;3. Explain the water cycle. [5]"></textarea>
-                <span class="hint">Numbering like "1." or "Q2)" is removed. Marks go in brackets: [3] or [3 marks]. Up to 50 questions.</span>
+                <textarea id="f-paper" rows="10" spellcheck="true" placeholder="1. What is photosynthesis? [3]&#10;2. A ball is dropped from 20 m. Find the time it takes to reach the ground. [3]&#10;type: numerical&#10;say: A ball is dropped from twenty metres. Find the time it takes to reach the ground.&#10;given: h = 20 m | height, twenty metres&#10;constant: g = 9.8 m/s² | g, nine point eight metres per second squared"></textarea>
+                <span class="hint">Numbering like "1." or "Q2)" is removed. Marks go in brackets: [3] or [3 marks]. Up to 50 questions. Lines starting with type:, say:, given: or constant: belong to the question above. type is text or numerical. say is how the question is read aloud. given and constant are values the student can ask to hear again; after the | write how they are said.</span>
               </label>
+              <div class="row"><button class="btn" type="button" id="f-check">Check how the paper is read</button></div>
+              <div id="f-preview-wrap" hidden>
+                <p class="hint" id="f-preview-sum"></p>
+                <ol id="f-preview" class="paper-preview"></ol>
+              </div>
               <label class="field"><span>Language of these questions</span><select id="f-paper-lang"></select></label>
               <label class="check"><input type="checkbox" id="f-language-paper"> <span>This is a language paper (an English, Hindi, Marathi, Kannada or Tamil exam, for example). Students answer in the language of these questions, whatever their own language is.</span></label>
             </div>

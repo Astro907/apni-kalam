@@ -29,10 +29,11 @@
     <section id="setup" class="stage" hidden>
       <p class="eyebrow">For the invigilator</p>
       <h1>Prepare this seat</h1>
-      <p class="lede">Type the room code and this seat's number. The student never needs this screen: once the seat is ready, the whole exam happens by voice.</p>
+      <p class="lede">Open this seat's link from the invigilator view, or type the room code, this seat's number and its seat key. The student never needs this screen: once the seat is ready, the whole exam happens by voice.</p>
       <form id="setup-form" class="form-grid" autocomplete="off">
         <label class="field"><span>Room code</span><input id="setup-room" maxlength="6" required autocapitalize="characters" spellcheck="false" placeholder="6 letters"></label>
         <label class="field"><span>Seat number</span><input id="setup-seat" type="number" min="1" max="500" required inputmode="numeric"></label>
+        <label class="field"><span>Seat key</span><input id="setup-key" maxlength="8" required autocapitalize="characters" spellcheck="false" placeholder="8 letters, from the invigilator view"></label>
         <label class="check wide"><input type="checkbox" id="setup-handsfree"> <span>This student cannot use a keyboard. Turn on hands-free mode: the seat listens whenever the app is quiet.</span></label>
         <div class="wide"><button class="btn primary big" type="submit">Prepare seat</button></div>
         <p class="error wide" id="setup-error" role="alert"></p>
@@ -83,6 +84,7 @@
       <article class="card question" id="q-card">
         <div class="q-head"><span id="q-number"></span><span id="q-marks" class="chip"></span></div>
         <p id="q-text" class="q-text"></p>
+        <ul id="q-given" class="q-given" hidden></ul>
       </article>
 
       <div id="pending" class="pending" role="alert" hidden></div>

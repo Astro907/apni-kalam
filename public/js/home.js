@@ -25,8 +25,8 @@ async function practice(e) {
   $("try-error").textContent = "";
   button.disabled = true;
   try {
-    const { room, seat } = await api("/api/practice", { method: "POST", body: { paper: $("try-paper").value } });
-    location.href = "exam.html#room=" + room + "&seat=" + seat;
+    const { room, seat, key } = await api("/api/practice", { method: "POST", body: { paper: $("try-paper").value } });
+    location.href = "exam.html#room=" + room + "&seat=" + seat + "&key=" + key;
   } catch (err) {
     $("try-error").textContent = err.message;
     button.disabled = false;

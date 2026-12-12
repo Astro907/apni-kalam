@@ -110,6 +110,7 @@ function seatRow(s) {
     h("td", { class: s.noise ? "bad" : null }, String(s.noise)),
     h("td", { class: s.leftScreen ? "bad" : null }, String(s.leftScreen)),
     h("td", { class: s.calling ? "bad" : null }, String(s.calls)),
+    h("td", { class: s.rejoins ? "bad" : null, title: "Times this student logged in again at this seat" }, String(s.rejoins || 0)),
     h(
       "td",
       {},
@@ -119,6 +120,25 @@ function seatRow(s) {
     ),
     h("td", {}, h("a", { href: "script.html#room=" + code + "&seat=" + s.seat }, "Open"))
   );
+}
+
+// Seat keys come from the server (they need the PIN). Each link opens that seat ready to log in.
+async function showSeatLinks(count) {
+  try {
+    const { seats } = await api("/api/rooms/" + code + "/seat-keys?from=1&to=" + count, { pin });
+    $("seat-links").replaceChildren(
+      ...seats.map((s) =>
+        h(
+          "a",
+          { class: "btn small", href: "exam.html#room=" + code + "&seat=" + s.seat + "&key=" + s.key, target: "_blank", rel: "noopener" },
+          "Seat " + s.seat,
+          h("span", { class: "sub mono" }, s.key)
+        )
+      )
+    );
+  } catch (err) {
+    $("seat-links").textContent = err.message;
+  }
 }
 
 function renderCalls(view) {
@@ -189,13 +209,11 @@ function render(view) {
     render.linksDone = true;
     const url = new URL("exam.html", location.href);
     $("seat-url").textContent = url.host + url.pathname;
-    $("seat-url").href = "exam.html#room=" + view.code;
-    $("seat-links").replaceChildren(
-      ...[1, 2, 3, 4].map((n) =>
-        h("a", { class: "btn small", href: "exam.html#room=" + view.code + "&seat=" + n, target: "_blank", rel: "noopener" }, "Seat " + n)
-      )
-    );
+    $("seat-url").href = "exam.html";
     $("print-all").href = "script.html#room=" + view.code + "&all=1";
+    // One link per seat, each with that seat's own key: enough for the class list, at least 4.
+    const highest = Math.max(0, ...view.seats.map((s) => s.seat));
+    showSeatLinks(Math.min(100, Math.max(4, view.rosterSize, highest)));
   }
 
   renderCalls(view);

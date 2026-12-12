@@ -35,6 +35,57 @@ function openRoom(code, pin, isNew) {
   location.href = "invigilator.html#room=" + code + (isNew ? "&new=1" : "") + (stored ? "" : "&pin=" + pin);
 }
 
+// A paper uploaded as a text file goes into the box, so the teacher can check and edit it.
+$("f-paper-file").addEventListener("change", async () => {
+  const file = $("f-paper-file").files[0];
+  $("form-error").textContent = "";
+  if (!file) return;
+  if (file.size > 400 * 1024) {
+    $("form-error").textContent = "That file is too large for a question paper (at most 400 KB of text).";
+    return;
+  }
+  $("f-paper").value = await file.text();
+  // An uploaded paper is the teacher's own paper: switch to it and show how it is read.
+  document.querySelector('input[name="paper"][value="own"]').checked = true;
+  showPaperChoice();
+  checkPaper();
+});
+
+// Shows each question as the seats will get it: its text, what is read aloud, its type and its data.
+async function checkPaper() {
+  const error = $("form-error");
+  error.textContent = "";
+  try {
+    const paper = await api("/api/paper-preview", {
+      method: "POST",
+      body: { paperText: $("f-paper").value, paperLang: $("f-paper-lang").value, title: $("f-title").value.trim() },
+    });
+    const lang = paper.languages[0];
+    const numerical = paper.questions.filter((q) => q.answerType === "numerical").length;
+    const given = paper.questions.reduce((n, q) => n + (q.given ? q.given.length : 0), 0);
+    $("f-preview-sum").textContent =
+      paper.questions.length + " questions, " + numerical + " numerical, " + given + " given values or constants.";
+    $("f-preview").replaceChildren(
+      ...paper.questions.map((q) =>
+        h(
+          "li",
+          { lang },
+          q.text[lang],
+          q.marks ? " [" + q.marks + "]" : "",
+          h("span", { class: "sub" }, "Answer: " + q.answerType),
+          q.spoken ? h("span", { class: "sub" }, "Read aloud as: " + q.spoken[lang]) : null,
+          ...(q.given || []).map((g) => h("span", { class: "sub" }, (g.kind === "constant" ? "Constant: " : "Given: ") + g.text + " (said: " + g.spoken + ")"))
+        )
+      )
+    );
+    $("f-preview-wrap").hidden = false;
+  } catch (err) {
+    $("f-preview-wrap").hidden = true;
+    error.textContent = err.message;
+  }
+}
+$("f-check").addEventListener("click", checkPaper);
+
 $("f-duration").addEventListener("input", showExtra);
 document.querySelectorAll('input[name="paper"]').forEach((el) => el.addEventListener("change", showPaperChoice));
 

@@ -213,3 +213,19 @@ test("spoken English is written the way a careful scribe would, without ums and 
     assert.equal(cleanSpeech(said, lang), said, said);
   }
 });
+
+test("a command said twice is still the command; a sentence is never shortened", async () => {
+  const { onceOf } = await import("../public/js/commands.js");
+  assert.equal(parse("yes yes", { asking: true }).type, "confirm");
+  assert.equal(parse("Yes, yes.", { asking: true }).type, "confirm");
+  assert.equal(parse("हाँ हाँ हाँ", { asking: true }).type, "confirm");
+  assert.equal(parse("next next", running).type, "next");
+  assert.equal(parse("yes yes", running).kind, "dictation", "outside a question, yes yes is an answer");
+  assert.equal(onceOf("i think i think so"), "i think i think so");
+});
+
+test("stretched filler sounds are dropped; real words never are", () => {
+  assert.equal(cleanSpeech("Ummm, photosynthesis is, uhhh, how plants hmmm make food", "en"), "photosynthesis is, how plants make food");
+  assert.equal(cleanSpeech("suppose x is two", "en"), "suppose x is two");
+  assert.equal(cleanSpeech("उम प्रकाश संश्लेषण", "hi"), "प्रकाश संश्लेषण");
+});

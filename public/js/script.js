@@ -17,12 +17,18 @@ function field(label, value) {
 
 function questionBlock(s, q) {
   const heading = "Question " + q.number + (q.askedAs !== q.number ? " (heard as question " + q.askedAs + ")" : "");
-  const facts = [q.marks ? q.marks + " marks" : null, q.words + " words"].filter(Boolean).join(" · ");
+  const facts = [q.marks ? q.marks + " marks" : null, q.answerType === "numerical" ? "numerical" : null, q.words + " words"]
+    .filter(Boolean)
+    .join(" · ");
   return h(
     "section",
     { class: "sq" },
     h("h2", {}, h("span", {}, heading), h("span", { class: "muted" }, facts)),
     h("p", { class: "qt", lang: s.paperLang }, q.text),
+    // The data and constants the paper gave, so the examiner can check the working against them.
+    q.given && q.given.length
+      ? h("p", { class: "given", lang: s.paperLang }, h("span", { class: "muted" }, "Given: "), q.given.join(";  "))
+      : null,
     h(
       "div",
       { class: "ans", lang: s.lang },
