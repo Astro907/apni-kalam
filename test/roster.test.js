@@ -227,3 +227,20 @@ test("a teacher's own language paper is answered in the language of its question
   const s = store.sessionForToken(store.join({ room: code, seat: 1, key: store.seatKey(code, 1), roll: "7", lang: "hi" }).token);
   assert.equal(s.lang, "kn");
 });
+
+test("the maths paper is numerical, and a Hindi student hears its values in Hindi", () => {
+  const store = new Store();
+  const { code } = store.createRoom({ demo: "maths" });
+  const join = (lang, roll) => store.sessionForToken(
+    store.join({ room: code, seat: Number(roll) - 100, key: store.seatKey(code, Number(roll) - 100), roll, lang, speaks: ["en", "hi"] }).token
+  );
+  const hindi = join("hi", "101");
+  store.apply(hindi, { type: "start" });
+  const circle = store.candidateView(hindi).questions.find((q) => q.id === "q2");
+  assert.equal(circle.answerType, "numerical");
+  assert.deepEqual(circle.given.map((g) => g.text), ["r = 7 cm", "π = 22/7"]);
+  assert.equal(circle.given[0].spoken, "त्रिज्या, सात सेंटीमीटर");
+  const english = join("en", "102");
+  store.apply(english, { type: "start" });
+  assert.equal(store.candidateView(english).questions.find((q) => q.id === "q2").given[0].spoken, "radius, seven centimetres");
+});
