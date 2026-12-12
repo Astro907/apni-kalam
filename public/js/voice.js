@@ -340,6 +340,9 @@ export class Speaker {
 
 const FATAL_ERRORS = ["not-allowed", "service-not-allowed", "audio-capture", "network", "language-not-supported"];
 
+// Below this average confidence, browser speech is treated as unclear and not written.
+export const UNCLEAR_BELOW = 0.4;
+
 export class BrowserEngine {
   static supported() {
     return Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
@@ -363,6 +366,7 @@ export class BrowserEngine {
     this.active = true;
     this.holding = true;
     this.finals = [];
+    this.scores = []; // the engine's own confidence for each finished piece, 0 to 1
     this.interim = "";
     this.lastError = null;
     this.onInterim = onInterim;
@@ -381,7 +385,11 @@ export class BrowserEngine {
       let interim = "";
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const result = event.results[i];
-        if (result.isFinal) this.finals.push(result[0].transcript);
+        if (result.isFinal) {
+          this.finals.push(result[0].transcript);
+          // Chrome sometimes reports 0 when it has no score; that means "unknown", not "unsure".
+          if (result[0].confidence > 0) this.scores.push(result[0].confidence);
+        }
         else interim += result[0].transcript;
       }
       this.interim = interim;
@@ -408,6 +416,14 @@ export class BrowserEngine {
     };
     this.rec = rec;
     rec.start();
+  }
+
+  // True when the engine itself scored what it heard as unclear (mumbling, noise, gibberish).
+  // The seat then asks the student to say it again instead of writing guessed words.
+  unclear() {
+    if (!this.scores.length) return false;
+    const average = this.scores.reduce((a, b) => a + b, 0) / this.scores.length;
+    return average < UNCLEAR_BELOW;
   }
 
   heard() {

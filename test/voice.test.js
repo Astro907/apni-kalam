@@ -135,3 +135,17 @@ test("the placeholder key from .env.example counts as no key", async () => {
   const tts = await import("../lib/tts.js");
   assert.equal(tts.ttsEnabled, false);
 });
+
+test("server speech: silence, unsure and looping pieces are dropped", async () => {
+  const { keepSpeech } = await import("../lib/stt.js");
+  assert.equal(keepSpeech({ text: "plain" }), "plain");
+  const data = {
+    segments: [
+      { text: " Plants make food.", avg_logprob: -0.2, no_speech_prob: 0.01, compression_ratio: 1.2 },
+      { text: " Thank you.", avg_logprob: -1.2, no_speech_prob: 0.9, compression_ratio: 1.0 },
+      { text: " the the the the the the", avg_logprob: -0.5, no_speech_prob: 0.1, compression_ratio: 3.1 },
+      { text: " blorf", avg_logprob: -2.0, no_speech_prob: 0.2, compression_ratio: 1.0 },
+    ],
+  };
+  assert.equal(keepSpeech(data), "Plants make food.");
+});
