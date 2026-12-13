@@ -11,7 +11,7 @@
 //   readBack  words the seat speaks so the student can confirm
 import {
   OPERATORS, NUMBER_WORDS, SCALE_WORDS, SPECIAL_NUMBERS, PLUS_HALF, FRACTION_WORDS,
-  POINT_WORDS, NUMBER_AND, FILLERS, READ_BACK, QUESTIONS, UNITS, PER_WORDS, UNIT_NAMES, CONSTANTS, CAPITAL_WORDS, TWO_LETTER_WORDS,
+  POINT_WORDS, NUMBER_AND, FILLERS, READ_BACK, QUESTIONS, UNITS, PER_WORDS, UNIT_NAMES, CONSTANTS, CAPITAL_WORDS, TWO_LETTER_WORDS, UNIT_AFTER_NUMBER, TRIG, TRIG_READ, BARE_ROOT, GREEK_READ, INTEGRAL_WORDS, LIMIT_WORDS, TENDS_WORDS, INFINITY_WORDS,
 } from "./maths-vocab.js";
 
 // Unicode has two ways to write some Hindi letters (ढ़ as one character or as ढ + dot).
@@ -115,8 +115,53 @@ export function tokenize(text) {
   const tokens = [];
   const unknown = [];
   let i = 0;
+  let calculus = false; // set once the line says integral, limit or d by d x
+  const letter = (x) => /^[a-z]$/.test(x || "");
   while (i < ws.length) {
     const w = ws[i];
+    // ---- Calculus. "d y by d x" is dy/dx; "d by d x" is d/dx; "d x" after an integral ends it.
+    if (w === "d" && letter(ws[i + 1]) && ws[i + 2] === "by" && ws[i + 3] === "d" && letter(ws[i + 4])) {
+      tokens.push({ k: "var", v: "d" + ws[i + 1] + "/d" + ws[i + 4] });
+      calculus = true;
+      i += 5;
+      continue;
+    }
+    if (w === "d" && ws[i + 1] === "by" && ((ws[i + 2] === "d" && letter(ws[i + 3])) || /^d[a-z]$/.test(ws[i + 2] || ""))) {
+      const v = ws[i + 2] === "d" ? ws[i + 3] : ws[i + 2][1];
+      tokens.push({ k: "deriv", v });
+      calculus = true;
+      i += ws[i + 2] === "d" ? 4 : 3;
+      continue;
+    }
+    if (INTEGRAL_WORDS.includes(w)) {
+      tokens.push({ k: "integral" });
+      calculus = true;
+      i += 1;
+      continue;
+    }
+    if (LIMIT_WORDS.includes(w)) {
+      tokens.push({ k: "limit" });
+      calculus = true;
+      i += 1;
+      continue;
+    }
+    if (calculus) {
+      const integral = tokens.some((t) => t.k === "integral");
+      let used = 0;
+      if (integral && w === "d" && letter(ws[i + 1])) (tokens.push({ k: "dvar", v: ws[i + 1] }), (used = 2));
+      else if (integral && /^d[a-z]$/.test(w)) (tokens.push({ k: "dvar", v: w[1] }), (used = 1));
+      else if (TENDS_WORDS.includes(w)) (tokens.push({ k: "tends" }), (used = ws[i + 1] === "to" ? 2 : 1));
+      else if (INFINITY_WORDS.includes(w)) (tokens.push({ k: "var", v: "∞" }), (used = 1));
+      else if (w === "from" || w === "as") (tokens.push({ k: w }), (used = 1));
+      // "to" of "from 0 to 1", not of "to the power"; "of" right after integral, d by d x or a
+      // limit's value, not of "root of".
+      else if (w === "to" && !["the", "power"].includes(ws[i + 1]) && tokens.some((t) => t.k === "from")) (tokens.push({ k: "to" }), (used = 1));
+      else if (w === "of" && !/root|वर्गमूल/.test(ws[i - 1] || "") && !tokens.some((t) => t.k === "of")) (tokens.push({ k: "of" }), (used = 1));
+      if (used) {
+        i += used;
+        continue;
+      }
+    }
     const found = phraseAt(ws, i);
     if (found && UNIT[found.phrase]) {
       tokens.push({ k: "unit", v: UNIT[found.phrase] });
@@ -150,8 +195,17 @@ export function tokenize(text) {
     } else if (CAPITAL.has(w) && /^[a-z]$/.test(ws[i + 1] || "")) {
       tokens.push({ k: "var", v: ws[i + 1].toUpperCase() });
       i += 2;
+    } else if (TRIG[w]) {
+      tokens.push({ k: "fn", v: TRIG[w] });
+      i += 1;
+    } else if (BARE_ROOT.includes(w)) {
+      tokens.push({ k: "root1" });
+      i += 1;
     } else if (CONST[w] !== undefined) {
       tokens.push({ k: "var", v: CONST[w] });
+      i += 1;
+    } else if (UNIT_AFTER_NUMBER[w] && tokens.length && tokens[tokens.length - 1].k === "num") {
+      tokens.push({ k: "unit", v: UNIT_AFTER_NUMBER[w] }); // "30 m" from a speech engine is 30 metres
       i += 1;
     } else if (/^[a-z]$/.test(w)) {
       tokens.push({ k: "var", v: w });
@@ -183,10 +237,14 @@ export function tokenize(text) {
 //   units    := after a power: unit (squared|cubed)? (unit | "per" unit (squared|cubed)?)*
 
 class Ask extends Error {}
+// "x squared by 2" or "7 x squared by 2": a term that is itself a fraction over a number.
+const termIsFraction = (n) => (n.t === "frac" && !n.explicit && n.d.t === "num") || (n.t === "imp" && (termIsFraction(n.a) || termIsFraction(n.b)));
+// How many terms of a sum are fractions over a number: two or more means the student is listing terms.
+const fractionTerms = (n) => (n.t === "bin" ? fractionTerms(n.a) + fractionTerms(n.b) : termIsFraction(n) ? 1 : 0);
 const isNumberFraction = (n) => n.t === "frac" && n.n.t === "num" && n.d.t === "num";
 
-const ATOM_START = new Set(["num", "var", "fraclit", "open", "root", "fracopen"]);
-const SIMPLE = new Set(["num", "var", "fraclit", "group", "root"]);
+const ATOM_START = new Set(["num", "var", "fraclit", "open", "root", "fracopen", "fn", "root1", "integral", "limit", "deriv"]);
+const SIMPLE = new Set(["num", "var", "fraclit", "group", "root", "fn"]);
 const simple = (n) => SIMPLE.has(n.t) || (n.t === "pow" && simple(n.base));
 const rightmost = (n) => (n.t === "bin" || n.t === "imp" ? rightmost(n.b) : n);
 const leftmost = (n) => (n.t === "bin" || n.t === "imp" ? leftmost(n.a) : n.t === "frac" ? n : n);
@@ -251,11 +309,17 @@ class Parser {
     const first = leftmost(b);
     if (last.t === "frac" && last.explicit) {
       /* "fraction ... end fraction" already said where it ends */
+    } else if (last.t === "frac" && last.d.t === "num" && (termIsFraction(b) || fractionTerms(a) >= 2)) {
+      /* "x to the power 7 by 7 minus x to the power 4 by 2": a list of terms, each its own fraction */
     } else if (last.t === "frac") this.choices.push(this.q.fractionThenSum(say(last.n), say(last.d), word, say(b)));
     // "u t plus 1 by 2 g t square": a number fraction with letters after it is a coefficient, ½gt².
     else if (first.t === "frac" && !first.explicit && !(isNumberFraction(first) && b.t === "imp")) this.choices.push(this.q.sumThenFraction(say(a), word, say(first.n), say(first.d)));
     // "x to the power n plus one": x^n + 1 or x^(n+1)? Squared and cubed are never in doubt.
-    if (last.t === "pow" && last.spokenPower) {
+    // A number power followed by a new term with a letter ("x to the power 6 minus 2 x cubed")
+    // ends there: x^(6 − 2x³) is not school maths. "x to the power n plus 1" still asks.
+    const hasLetter = (n) => !!n && (n.t === "var" || [n.a, n.b, n.base, n.x, n.n, n.d].some((c) => c && typeof c === "object" && hasLetter(c)));
+    const newTerm = last.t === "pow" && last.exp.t === "num" && hasLetter(b);
+    if (last.t === "pow" && last.spokenPower && !newTerm) {
       this.choices.push(this.q.powerThenSum(say(last.base), say(last.exp), word, say(b)));
     }
   }
@@ -361,6 +425,45 @@ class Parser {
       else if (!simple(inner)) throw new Ask(this.q.rootEnd);
       return { t: "root", x: inner };
     }
+    if (x.k === "root1") return { t: "root", x: this.atom() };
+    // "integral from 0 to 1 of x squared d x" is ∫₀¹ x² dx. Without "d x" the end is unknown: ask.
+    if (x.k === "integral") {
+      let lo = null;
+      let hi = null;
+      if (this.is("from")) {
+        this.take();
+        lo = this.fraction();
+        if (!this.is("to")) throw new Ask(this.q.incomplete);
+        this.take();
+        hi = this.fraction();
+      }
+      if (this.is("of")) this.take();
+      const body = this.inner(() => this.sum());
+      if (!this.is("dvar")) throw new Ask(this.q.integralEnd || QUESTIONS.en.integralEnd);
+      return { t: "int", lo, hi, x: body, v: this.take().v };
+    }
+    // "limit x tends to 0 of sin x by x" is lim x→0 (sin x)/x.
+    if (x.k === "limit") {
+      if (this.is("as")) this.take();
+      const v = this.take();
+      if (!v || v.k !== "var" || !this.is("tends")) throw new Ask(this.q.incomplete);
+      this.take();
+      const to = this.fraction();
+      if (this.is("of")) this.take();
+      return { t: "lim", v: v.v, to, x: this.product() };
+    }
+    // "d by d x of x squared" is d/dx (x²).
+    if (x.k === "deriv") {
+      if (this.is("of")) this.take();
+      return { t: "deriv", v: x.v, x: this.product() };
+    }
+    if (x.k === "fn") {
+      // "sin square theta" is sin²θ: the power belongs to the function, said before its angle.
+      let exp = null;
+      if (this.is("squared")) (this.take(), (exp = 2));
+      else if (this.is("cubed")) (this.take(), (exp = 3));
+      return { t: "fn", f: x.v, exp, x: this.power() };
+    }
     throw new Ask(this.q.incomplete);
   }
 }
@@ -391,7 +494,7 @@ export function toText(n) {
       return toText(n.a) + " " + SYMBOL[n.op] + " " + toText(n.b);
     case "imp":
       // A fraction multiplied by what follows is bracketed, so "(1/2)a" never looks like "1/2a".
-      return (n.a.t === "frac" ? "(" + toText(n.a) + ")" : toText(n.a)) + (startsWithNumber(n.b) ? "·" : "") + toText(n.b);
+      return (n.a.t === "frac" ? "(" + toText(n.a) + ")" : toText(n.a)) + (startsWithNumber(n.b) ? "·" : leftmost(n.b).t === "fn" ? " " : "") + toText(n.b);
     case "frac":
       return wrap(n.n) + "/" + wrap(n.d);
     case "neg":
@@ -402,6 +505,18 @@ export function toText(n) {
     }
     case "root":
       return "√" + wrap(n.x);
+    case "int": {
+      const digits = (t) => t && t.t === "num" && /^\d+$/.test(t.v);
+      const SUB = { 0: "₀", 1: "₁", 2: "₂", 3: "₃", 4: "₄", 5: "₅", 6: "₆", 7: "₇", 8: "₈", 9: "₉" };
+      const limits = !n.lo ? "" : digits(n.lo) && digits(n.hi) ? [...n.lo.v].map((d) => SUB[d]).join("") + [...n.hi.v].map((d) => SUPERSCRIPT[d]).join("") : "[" + toText(n.lo) + " to " + toText(n.hi) + "]";
+      return "∫" + limits + " " + toText(n.x) + " d" + n.v;
+    }
+    case "lim":
+      return "lim(" + n.v + "→" + toText(n.to) + ") " + wrap(n.x);
+    case "deriv":
+      return "d/d" + n.v + " (" + toText(n.x) + ")";
+    case "fn":
+      return n.f + sup(n.exp) + (n.x.t === "group" || (n.exp && n.x.t === "var") ? "" : " ") + wrap(n.x);
     case "group":
       return "(" + toText(n.x) + ")";
     case "qty":
@@ -433,6 +548,14 @@ export function toLatex(n) {
     }
     case "root":
       return "\\sqrt{" + toLatex(n.x) + "}";
+    case "int":
+      return "\\int" + (n.lo ? "_{" + toLatex(n.lo) + "}^{" + toLatex(n.hi) + "}" : "") + " " + toLatex(n.x) + " \\, d" + n.v;
+    case "lim":
+      return "\\lim_{" + n.v + " \\to " + toLatex(n.to) + "} " + toLatex(n.x);
+    case "deriv":
+      return "\\frac{d}{d" + n.v + "}\\left(" + toLatex(n.x) + "\\right)";
+    case "fn":
+      return (n.f === "cosec" ? "\\operatorname{cosec}" : "\\" + n.f) + (n.exp ? "^{" + n.exp + "}" : "") + " " + (simple(n.x) ? toLatex(n.x) : "\\left(" + toLatex(n.x) + "\\right)");
     case "group":
       return "\\left(" + toLatex(n.x) + "\\right)";
     case "qty":
@@ -448,7 +571,8 @@ export function speak(n, lang = "en") {
     case "num":
       return n.v;
     case "var":
-      return n.v === "π" ? R.pi : /^[A-Z]$/.test(n.v) ? R.capital + " " + n.v : n.v;
+      if (/^d[a-z]\/d[a-z]$/.test(n.v)) return "d " + n.v[1] + " by d " + n.v[4];
+      return n.v === "π" ? R.pi : GREEK_READ[n.v] ? GREEK_READ[n.v] : /^[A-Z]$/.test(n.v) ? R.capital + " " + n.v : n.v;
     case "fraclit": {
       const key = n.n + "/" + n.d;
       return key === "1/2" ? R.half : key === "1/4" ? R.quarter : key === "3/4" ? R.threeQuarters : R.fraction(n.n, n.d);
@@ -468,7 +592,17 @@ export function speak(n, lang = "en") {
       if (n.exp.t === "num" && n.exp.v === "3") return R.cubed(s(n.base));
       return R.power(s(n.base), s(n.exp));
     case "root":
-      return R.root(s(n.x));
+      return n.x.t === "num" || n.x.t === "var" ? "root " + s(n.x) : R.root(s(n.x));
+    case "int":
+      return "integral" + (n.lo ? " from " + s(n.lo) + " to " + s(n.hi) : "") + " of " + s(n.x) + ", d " + n.v;
+    case "lim":
+      return "limit as " + n.v + " tends to " + s(n.to) + " of " + s(n.x);
+    case "deriv":
+      return "d by d " + n.v + " of " + s(n.x);
+    case "fn": {
+      const f = TRIG_READ[n.f] || n.f;
+      return (n.exp === 2 ? R.squared(f) : n.exp === 3 ? R.cubed(f) : f) + " " + s(n.x);
+    }
     case "group":
       return R.group(s(n.x));
     case "qty":

@@ -13,6 +13,7 @@ export const OPERATORS = {
   // FROM THE BRIEF
   over: "fraction", // "a over b" is the fraction a/b
   by: "fraction", // "a by b" is the fraction a/b (Indian English)
+  upon: "fraction", // "30 upon 15" is the fraction 30/15 (Indian English)
   squared: "squared",
   square: "squared", // PROPOSED: Indian English says "t square" for t²
   cube: "cubed", // PROPOSED
@@ -169,6 +170,7 @@ export const QUESTIONS = {
     bracketEnd: "A bracket was opened but not closed. Please say it again with close bracket.",
     unknown: (words) => "I did not understand " + words + " as maths. Please say it again.",
     incomplete: "The maths stopped in the middle. Please say the whole line again.",
+    integralEnd: "Where does the integral end? Say d x after it, for example: integral of x squared d x.",
     extra: (words) => "I could not place " + words + ". Please say the whole line again.",
   },
   hi: {
@@ -187,6 +189,7 @@ export const QUESTIONS = {
     bracketEnd: "कोष्ठक खुला पर बंद नहीं हुआ। कृपया कोष्ठक बंद बोलकर दोबारा कहिए।",
     unknown: (words) => "मैं " + words + " को गणित की तरह नहीं समझ पाया। कृपया दोबारा बोलिए।",
     incomplete: "गणित बीच में रुक गया। कृपया पूरी पंक्ति दोबारा बोलिए।",
+    integralEnd: "समाकलन कहाँ खत्म होता है? उसके बाद d x बोलिए।",
     extra: (words) => "मैं " + words + " को कहीं नहीं रख पाया। कृपया पूरी पंक्ति दोबारा बोलिए।",
   },
 };
@@ -234,7 +237,17 @@ for (const name of Object.values(UNIT_NAMES)) {
 }
 
 // Named constants, written as their symbol and treated like a letter. PROPOSED.
-export const CONSTANTS = { pi: "π", "π": "π", "पाई": "π" };
+export const CONSTANTS = { pi: "π", "π": "π", "पाई": "π", theta: "θ", "θ": "θ", "थीटा": "θ", alpha: "α", beta: "β" };
+
+// PROPOSED. Trigonometry (CBSE Class 10): "sin theta", "sin square theta" (sin²θ), "tan 30".
+export const TRIG = { sin: "sin", sine: "sin", cos: "cos", cosine: "cos", tan: "tan", sec: "sec", cosec: "cosec", cot: "cot" };
+// How each is read back: "sin" spoken as written sounds like "sin", so it is read "sine".
+export const TRIG_READ = { sin: "sine", cos: "cos", tan: "tan", sec: "sec", cosec: "cosec", cot: "cot" };
+// "root 3 by 2": a bare "root" covers only the next number or letter, so this is √3/2.
+// "root of ... end root" still covers everything up to "end root".
+export const BARE_ROOT = ["root", "रूट"];
+// Greek letters read back by name.
+export const GREEK_READ = { "θ": "theta", "α": "alpha", "β": "beta", "∞": "infinity" };
 
 // A line of working (working-line.js). PROPOSED.
 // Said at the start of a line, these become the "therefore" sign ∴.
@@ -254,3 +267,14 @@ export const TWO_LETTER_WORDS = [
   "is", "it", "in", "on", "to", "of", "an", "be", "do", "if", "so", "up", "we", "he",
   "me", "my", "no", "or", "us", "am", "go", "ok", "oh", "hi",
 ];
+
+// PROPOSED. A speech engine writes "30 metres" as "30 m". Straight after a number, these single
+// letters are the unit, not a variable. Anywhere else they stay letters.
+export const UNIT_AFTER_NUMBER = { m: "m" };
+
+// PROPOSED. Calculus (Class 11 and 12). These words only mean something once a line has said
+// "integral", "limit" or "d by d x"; anywhere else "of", "to" and "from" stay ordinary words.
+export const INTEGRAL_WORDS = ["integral", "integration", "∫", "समाकलन"];
+export const LIMIT_WORDS = ["limit", "lim", "सीमा"];
+export const TENDS_WORDS = ["tends", "approaches", "→"];
+export const INFINITY_WORDS = ["infinity", "∞", "अनंत"];

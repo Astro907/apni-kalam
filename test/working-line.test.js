@@ -1,7 +1,7 @@
 // A line of numerical working, as students say it, goes through the maths engine.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readWorkingLine, speakWorking } from "../public/js/working-line.js";
+import { readWorkingLine, readWorkingLines, speakWorking } from "../public/js/working-line.js";
 
 const read = (s, lang = "en") => readWorkingLine(s, lang);
 
@@ -67,4 +67,47 @@ test("Indian English: by, square, glued letters, coefficients", () => {
   assert.equal(read("x plus 1 over 2").kind, "ask");
   assert.equal(read("b by 2 a").kind, "ask");
   assert.equal(read("x is 4").kind, "words");
+});
+
+test("several steps in one breath become one line each", () => {
+  const lines = readWorkingLines(
+    "Height of the tower. Substituting the values, 30 m by 15 m is equal to h by 70 m. Therefore h is equal to 140 m."
+  );
+  assert.deepEqual(lines.map((l) => l.kind), ["words", "maths", "maths"]);
+  assert.equal(lines[1].text, "Substituting the values, (30 m)/(15 m) = h/(70 m)");
+  assert.equal(lines[2].text, "∴ h = 140 m");
+  assert.equal(readWorkingLines("x equals 3.5")[0].text, "x = 3.5", "a decimal point does not end a sentence");
+});
+
+test("Class 10 trigonometry and bare roots", () => {
+  assert.equal(read("sin square theta plus cos square theta equals 1").text, "sin²θ + cos²θ = 1");
+  assert.equal(read("tan 60 equals root 3").text, "tan 60 = √3");
+  assert.equal(read("root 3 by 2").text, "√3/2");
+  assert.equal(read("h equals 15 root 3").text, "h = 15√3");
+  assert.equal(read("2 sin theta cos theta").text, "2 sin θ cos θ");
+  assert.equal(read("sin 30 equals 1 by 2").readBack, "sine 30, equals 1 over 2");
+});
+
+test("upon is a fraction, as Indian students say it", () => {
+  assert.equal(read("30 upon 15 is equal to h upon 70").text, "30/15 = h/70");
+});
+
+test("calculus: integrals, derivatives and limits, written as said", () => {
+  assert.equal(read("integral from 0 to 1 of x squared dx").text, "∫₀¹ x² dx");
+  assert.equal(read("d by d x of x squared equals 2 x").text, "d/dx (x²) = 2x");
+  assert.equal(read("d y by d x equals 3 x squared").text, "dy/dx = 3x²");
+  assert.equal(read("limit x tends to 0 of sin x by x equals 1").text, "lim(x→0) (sin x/x) = 1");
+  assert.equal(read("integral of x squared").kind, "ask", "no d x: the end of the integral is unknown, so it asks");
+  assert.equal(read("arc of a circle is equal to 2 pi").text, "Arc of a circle = 2π");
+});
+
+test("full calculus answers, as a Class 12 student says them", () => {
+  assert.equal(
+    read("integral of 4 x to the power 6 minus 2 x cube plus 7 x minus 4 d x equals 4 x to the power 7 by 7 minus x to the power 4 by 2 plus 7 x squared by 2 minus 4 x plus c").text,
+    "∫ 4x⁶ − 2x³ + 7x − 4 dx = 4x⁷/7 − x⁴/2 + 7x²/2 − 4x + c"
+  );
+  assert.equal(read("integral from 0 to 1 of x squared dx equals 1 by 3").text, "∫₀¹ x² dx = 1/3");
+  assert.equal(read("d by d x of sin square x equals 2 sin x cos x").text, "d/dx (sin²x) = 2 sin x cos x");
+  assert.equal(read("x to the power n plus 1").kind, "ask", "a letter power is still a real doubt");
+  assert.equal(read("1 over 2 plus 3").kind, "ask", "a single fraction then a number still asks");
 });

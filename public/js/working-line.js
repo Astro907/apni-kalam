@@ -35,7 +35,7 @@ function readPiece(piece, lang) {
   if (!eq) return { kind: "words" };
   const label = piece.slice(0, eq.index).trim();
   const rest = piece.slice(eq.index + eq[0].length).trim();
-  if (!label || /\d/.test(label) || label.split(/\s+/).length > 3) return { kind: "words" };
+  if (!label || /\d/.test(label) || label.split(/\s+/).length > 5) return { kind: "words" };
   const right = readPiece(rest, lang);
   if (right.kind !== "maths") return right.kind === "ask" ? right : { kind: "words" };
   const name = label.charAt(0).toUpperCase() + label.slice(1);
@@ -73,4 +73,37 @@ export function readWorkingLine(said, lang = "en") {
 export function speakWorking(text, lang = "en") {
   const r = readWorkingLine(String(text).replace(/^∴\s*/, "therefore "), lang);
   return r.kind === "maths" ? r.readBack : text;
+}
+
+// A sentence that starts in words and ends in an equation: "Substituting the values, 30 m by 15 m
+// is equal to h by 70 m". The words stay words; the longest equation at the end is read as maths.
+function wordsThenMaths(said, lang) {
+  const ws = String(said).trim().split(/\s+/);
+  for (let k = 1; k < ws.length; k++) {
+    const r = readWorkingLine(ws.slice(k).join(" "), lang);
+    if (r.kind === "ask" && /=|\s(equals|is equal to|बराबर)\s/.test(" " + ws.slice(k).join(" ") + " ")) return r;
+    if (r.kind === "maths" && r.text.includes("=")) {
+      const lead = ws.slice(0, k).join(" ").replace(/[,:;]+$/, "");
+      const words = lead.charAt(0).toUpperCase() + lead.slice(1);
+      return { kind: "maths", text: words + ", " + r.text, readBack: words + ", " + r.readBack };
+    }
+  }
+  return { kind: "words" };
+}
+
+// What a student says in one go is often several steps: "Height of the tower. 2 is equal to h by
+// 70 m. Therefore h is equal to 140 m." Each sentence becomes its own line of working.
+export function readWorkingLines(said, lang = "en") {
+  return String(said)
+    .split(/[.?!।]+(?=\s|$)/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    // Pressing Space to talk: the speech engine sometimes hears the key's click as the word "Space".
+    .map((p) => p.replace(/^space[,]?\s+/i, ""))
+    // "Therefore, h is ..." : the comma a speech engine puts after "therefore" is dropped.
+    .map((p) => p.replace(/^(\S+),\s+/, (all, w) => (THEREFORE.includes(w.toLowerCase()) ? w + " " : all)))
+    .map((sentence) => {
+      const r = readWorkingLine(sentence, lang);
+      return { said: sentence, ...(r.kind === "words" ? wordsThenMaths(sentence, lang) : r) };
+    });
 }
