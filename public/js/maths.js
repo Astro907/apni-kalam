@@ -120,6 +120,14 @@ export function tokenize(text) {
   const letter = (x) => /^[a-z]$/.test(x || "");
   while (i < ws.length) {
     const w = ws[i];
+    // A bare "bracket" (not "open bracket" or "bracket close"): students say "bracket ... bracket".
+    // The first one opens; once one is open, the next one closes it.
+    if ((w === "bracket" || w === "brackets") && !["open", "close"].includes(ws[i - 1]) && !["open", "close"].includes(ws[i + 1])) {
+      const depth = tokens.filter((t) => t.k === "open").length - tokens.filter((t) => t.k === "close").length;
+      tokens.push({ k: depth > 0 ? "close" : "open" });
+      i += 1;
+      continue;
+    }
     // ---- Calculus. "d y by d x" is dy/dx; "d by d x" is d/dx; "d x" after an integral ends it.
     if (w === "d" && letter(ws[i + 1]) && ws[i + 2] === "by" && ws[i + 3] === "d" && letter(ws[i + 4])) {
       tokens.push({ k: "var", v: "d" + ws[i + 1] + "/d" + ws[i + 4] });

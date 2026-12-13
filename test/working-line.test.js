@@ -118,3 +118,12 @@ test("joined terms like 2xy are split into letters, units are not", () => {
   assert.equal(line.text, "40x + 2y + 2xy²");
   assert.equal(readWorkingLines("the mass is 5kg", "en")[0].kind, "words");
 });
+
+test("\"raised to\" is a power and a bare \"bracket\" opens then closes", () => {
+  const [line] = readWorkingLines("Integral of bracket 4x raised to 6 minus 2x cube plus 7x minus 4 bracket dx.", "en");
+  assert.equal(line.kind, "maths");
+  assert.equal(line.text, "∫ (4x⁶ − 2x³ + 7x − 4) dx");
+  assert.equal(readWorkingLines("bracket x plus 1 bracket square", "en")[0].text, "(x + 1)²");
+  // An integral with no "d x" asks where it ends, instead of turning into words.
+  assert.equal(readWorkingLines("Integral 4x raised to 6 minus 2x cube.", "en")[0].kind, "ask");
+});

@@ -37,6 +37,7 @@ export const OPERATORS = {
   "to the power of": "power",
   "to the power": "power",
   "raised to the power": "power",
+  "raised to": "power", // "4 x raised to 6"
   "square root of": "root",
   "close root": "endroot",
   // "fraction ... over ... end fraction" says exactly where a fraction starts and ends, so a long
