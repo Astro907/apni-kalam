@@ -41,3 +41,18 @@ test("a stored line is read back the way it was said", () => {
   assert.equal(speakWorking("∴ x = 4"), "therefore, x, equals 4");
   assert.equal(speakWorking("The roots are 2 and 3."), "The roots are 2 and 3.");
 });
+
+test("plus or minus is one sign, not two answers", () => {
+  assert.equal(read("x equals 3 plus or minus 2").text, "x = 3 ± 2");
+  assert.equal(
+    read("x equals the fraction minus b plus or minus root of b squared minus 4 a c end root over 2 a end fraction").text,
+    "x = (−b ± √(b² − 4ac))/(2a)"
+  );
+  assert.equal(read("x बराबर 3 धन या ऋण 2", "hi").text, "x = 3 ± 2");
+  assert.equal(read("x equals 2 or x equals 3").text, "x = 2 or x = 3");
+});
+
+test("capitals only when said, because speech has no case", () => {
+  assert.deepEqual(read("capital V equals capital I capital R"), { kind: "maths", text: "V = IR", readBack: "capital V, equals capital I capital R" });
+  assert.equal(read("X equals 4").text, "x = 4", "a speech engine's capital is not the student's");
+});

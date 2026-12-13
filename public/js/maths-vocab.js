@@ -23,6 +23,7 @@ export const OPERATORS = {
   // PROPOSED: English basics
   plus: "plus",
   minus: "minus",
+  "plus or minus": "pm",
   times: "times",
   "multiplied by": "times",
   "divided by": "divide",
@@ -48,6 +49,7 @@ export const OPERATORS = {
   "जमा": "plus",
   "धन": "plus",
   "घटा": "minus",
+  "धन या ऋण": "pm",
   "ऋण": "minus",
   "गुणा": "times",
   "भाग": "divide", // ÷ in Hindi, now that बटा is the fraction bar
@@ -69,6 +71,7 @@ export const OPERATORS = {
   "+": "plus",
   "-": "minus",
   "−": "minus",
+  "±": "pm",
   "×": "times",
   "*": "times",
   "÷": "divide",
@@ -123,7 +126,7 @@ export const FILLERS = ["the", "है", "हैं"];
 // Read-back must be unambiguous, so fractions and roots say where they end.
 export const READ_BACK = {
   en: {
-    plus: "plus", minus: "minus", times: "times", divide: "divided by", equals: "equals",
+    plus: "plus", minus: "minus", pm: "plus or minus", times: "times", divide: "divided by", equals: "equals",
     fraction: (n, d) => n + " over " + d,
     longFraction: (n, d) => "the fraction, " + n + ", over, " + d + ", end fraction",
     squared: (b) => b + " squared", cubed: (b) => b + " cubed", power: (b, e) => b + " to the power " + e,
@@ -131,13 +134,13 @@ export const READ_BACK = {
     group: (x) => "open bracket, " + x + ", close bracket",
     negative: (x) => "minus " + x,
     half: "half", quarter: "one quarter", threeQuarters: "three quarters",
-    per: "per", pi: "pi",
+    per: "per", pi: "pi", capital: "capital",
   },
   hi: {
-    plus: "जमा", minus: "घटा", times: "गुणा", divide: "भाग", equals: "बराबर",
+    plus: "जमा", minus: "घटा", pm: "धन या ऋण", times: "गुणा", divide: "भाग", equals: "बराबर",
     fraction: (n, d) => n + " बटा " + d,
     longFraction: (n, d) => "भिन्न, " + n + ", बटा, " + d + ", भिन्न समाप्त",
-    per: "प्रति", pi: "पाई",
+    per: "प्रति", pi: "पाई", capital: "कैपिटल",
     squared: (b) => b + " का वर्ग", cubed: (b) => b + " का घन", power: (b, e) => b + " की घात " + e,
     root: (x) => "वर्गमूल, " + x + ", वर्गमूल समाप्त",
     group: (x) => "कोष्ठक खोलो, " + x + ", कोष्ठक बंद",
@@ -238,3 +241,6 @@ export const THEREFORE = ["therefore", "hence", "thus", "so", "अतः", "इ�
 export const OR_WORDS = ["or", "या"];
 export const OR_READ = { en: "or", hi: "या" };
 export const THEREFORE_READ = { en: "therefore", hi: "अतः" };
+
+// Speech has no capital letters, so a capital is said, as in spelling: "capital V" is V. PROPOSED.
+export const CAPITAL_WORDS = ["capital", "कैपिटल"];

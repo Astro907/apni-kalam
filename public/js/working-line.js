@@ -22,6 +22,8 @@ const EQUALS = Object.keys(OPERATORS).filter((k) => OPERATORS[k] === "equals" &&
 const EQUALS_RE = new RegExp("(?:^|\\s)(" + EQUALS.map(escape).join("|") + ")(?=\\s|$)|=", "u");
 const OR_RE = new RegExp("\\s(?:" + OR_WORDS.map(escape).join("|") + ")\\s", "u");
 const THEREFORE_RE = wordRe(THEREFORE);
+// "plus or minus" contains "or" but is one sign, so it becomes ± before the line is split on "or".
+const PM_RE = new RegExp(Object.keys(OPERATORS).filter((k) => OPERATORS[k] === "pm" && k.includes(" ")).map(escape).join("|"), "gu");
 
 // One piece of maths, possibly with a word label in front of "equals".
 function readPiece(piece, lang) {
@@ -43,7 +45,7 @@ function readPiece(piece, lang) {
 const READ_EQUALS = { en: "equals", hi: "बराबर" };
 
 export function readWorkingLine(said, lang = "en") {
-  let line = norm(said).replace(/[.।]+$/, "");
+  let line = norm(said).replace(/[.।]+$/, "").replace(PM_RE, "±");
   if (!line) return { kind: "words" };
   // "therefore" only counts at the very start of the line.
   let therefore = false;

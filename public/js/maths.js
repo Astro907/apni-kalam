@@ -11,7 +11,7 @@
 //   readBack  words the seat speaks so the student can confirm
 import {
   OPERATORS, NUMBER_WORDS, SCALE_WORDS, SPECIAL_NUMBERS, PLUS_HALF, FRACTION_WORDS,
-  POINT_WORDS, NUMBER_AND, FILLERS, READ_BACK, QUESTIONS, UNITS, PER_WORDS, UNIT_NAMES, CONSTANTS,
+  POINT_WORDS, NUMBER_AND, FILLERS, READ_BACK, QUESTIONS, UNITS, PER_WORDS, UNIT_NAMES, CONSTANTS, CAPITAL_WORDS,
 } from "./maths-vocab.js";
 
 // Unicode has two ways to write some Hindi letters (ढ़ as one character or as ढ + dot).
@@ -30,6 +30,7 @@ const SKIP = new Set(FILLERS.map(norm));
 const UNIT = keyed(UNITS);
 const PER = new Set(PER_WORDS.map(norm));
 const CONST = keyed(CONSTANTS);
+const CAPITAL = new Set(CAPITAL_WORDS.map(norm));
 const PHRASES = [...Object.keys(OPS), ...Object.keys(FRACS), ...Object.keys(UNIT)];
 const LONGEST = Math.max(...PHRASES.map((p) => p.split(" ").length));
 
@@ -43,7 +44,7 @@ function words(text) {
     .replace(/π/g, " π ")
     .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966))
     .replace(/(\d)([a-z])(?![a-z])/g, "$1 $2") // a speech engine writes "2x"; the student said 2 x
-    .replace(/([+\-−×*÷/=^()√])/g, " $1 ")
+    .replace(/([+\-−±×*÷/=^()√])/g, " $1 ")
     .replace(/(\d)\.(?=\d)/g, "$1\u0000") // protect decimal points
     .replace(/[.,?!;:।]/g, " ")
     .replace(/\u0000/g, ".")
@@ -145,6 +146,9 @@ export function tokenize(text) {
       const n = readNumber(ws, i);
       tokens.push({ k: "num", v: n.value });
       i += n.used;
+    } else if (CAPITAL.has(w) && /^[a-z]$/.test(ws[i + 1] || "")) {
+      tokens.push({ k: "var", v: ws[i + 1].toUpperCase() });
+      i += 2;
     } else if (CONST[w] !== undefined) {
       tokens.push({ k: "var", v: CONST[w] });
       i += 1;
@@ -224,7 +228,7 @@ class Parser {
   }
   sum() {
     let a = this.product();
-    while (this.is("plus") || this.is("minus")) {
+    while (this.is("plus") || this.is("minus") || this.is("pm")) {
       const op = this.take().k;
       const b = this.product();
       this.checkFraction(a, op, b);
@@ -357,8 +361,8 @@ class Parser {
 
 const SUPERSCRIPT = { 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
 const VULGAR = { "1/2": "½", "1/4": "¼", "3/4": "¾", "1/3": "⅓", "2/3": "⅔" };
-const SYMBOL = { plus: "+", minus: "−", times: "×", divide: "÷" };
-const LATEX_OP = { plus: "+", minus: "-", times: "\\times", divide: "\\div" };
+const SYMBOL = { plus: "+", minus: "−", pm: "±", times: "×", divide: "÷" };
+const LATEX_OP = { plus: "+", minus: "-", pm: "\\pm", times: "\\times", divide: "\\div" };
 const sup = (exp) => (exp ? SUPERSCRIPT[exp] : "");
 // 20 m/s², 5 N·m
 function unitText(units) {
@@ -436,7 +440,7 @@ export function speak(n, lang = "en") {
     case "num":
       return n.v;
     case "var":
-      return n.v === "π" ? R.pi : n.v;
+      return n.v === "π" ? R.pi : /^[A-Z]$/.test(n.v) ? R.capital + " " + n.v : n.v;
     case "fraclit": {
       const key = n.n + "/" + n.d;
       return key === "1/2" ? R.half : key === "1/4" ? R.quarter : key === "3/4" ? R.threeQuarters : R.fraction(n.n, n.d);
