@@ -111,3 +111,10 @@ test("full calculus answers, as a Class 12 student says them", () => {
   assert.equal(read("x to the power n plus 1").kind, "ask", "a letter power is still a real doubt");
   assert.equal(read("1 over 2 plus 3").kind, "ask", "a single fraction then a number still asks");
 });
+
+test("joined terms like 2xy are split into letters, units are not", () => {
+  const [line] = readWorkingLines("40x plus 2y plus 2xy square.", "en");
+  assert.equal(line.kind, "maths");
+  assert.equal(line.text, "40x + 2y + 2xy²");
+  assert.equal(readWorkingLines("the mass is 5kg", "en")[0].kind, "words");
+});

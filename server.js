@@ -17,7 +17,8 @@ const PORT = Number(process.env.PORT) || 3000;
 const DATA_FILE =
   process.env.DATA_FILE === "off" ? null : process.env.DATA_FILE || path.join(ROOT, "data", "store.json");
 
-const store = new Store({ file: DATA_FILE });
+const store = new Store({ file: DATA_FILE, dataKey: process.env.DATA_KEY || null });
+if (DATA_FILE && !process.env.DATA_KEY) console.warn("DATA_KEY is not set: the data file is saved unencrypted.");
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",

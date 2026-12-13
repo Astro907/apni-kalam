@@ -45,6 +45,7 @@ function words(text) {
     .replace(/π/g, " π ")
     .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966))
     .replace(/(\d)([a-z])(?![a-z])/g, "$1 $2") // a speech engine writes "2x"; the student said 2 x
+    .replace(/\b(\d+)([abcpqrxyz]{2,3})\b/g, (m, n, ls) => n + " " + [...ls].join(" ")) // "2xy" is 2 x y; units like "kg" or "cm" are left alone
     .replace(/([+\-−±×*÷/=^()√])/g, " $1 ")
     .replace(/(\d)\.(?=\d)/g, "$1\u0000") // protect decimal points
     .replace(/[.,?!;:।]/g, " ")

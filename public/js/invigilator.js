@@ -197,7 +197,25 @@ function flagCard(f) {
   );
 }
 
+// The verification codes leave the laptop at the end of the exam (a file, mailed or printed).
+// Each code is the hash of a student's whole log, so a later rewrite of the saved answers gives
+// different codes, and the copy kept elsewhere shows it.
+let lastView = null;
+function saveCodes() {
+  if (!lastView) return;
+  const rows = lastView.seats
+    .filter((s) => s.status === "submitted")
+    .map((s) => [s.seat, s.roll, s.name || "", s.submittedAt || "", s.code].join("\t"));
+  const text =
+    "Apni Kalam verification codes\nRoom " + code + ": " + lastView.title + "\nSaved " + new Date().toISOString() +
+    "\n\nSeat\tRoll\tName\tSubmitted at\tCode\n" + (rows.join("\n") || "(no seat has submitted yet)") + "\n";
+  const link = h("a", { href: URL.createObjectURL(new Blob([text], { type: "text/plain" })), download: "codes-" + code + ".txt" });
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
 function render(view) {
+  lastView = view;
   $("pin-gate").hidden = true;
   $("room").hidden = false;
   $("live-chip").hidden = false;
@@ -280,3 +298,4 @@ $("chime").addEventListener("change", () => {
 refresh();
 
 $("start-room").addEventListener("click", startRoom);
+$("save-codes").addEventListener("click", saveCodes);
