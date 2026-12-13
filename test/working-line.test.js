@@ -56,3 +56,15 @@ test("capitals only when said, because speech has no case", () => {
   assert.deepEqual(read("capital V equals capital I capital R"), { kind: "maths", text: "V = IR", readBack: "capital V, equals capital I capital R" });
   assert.equal(read("X equals 4").text, "x = 4", "a speech engine's capital is not the student's");
 });
+
+test("Indian English: by, square, glued letters, coefficients", () => {
+  assert.equal(read("H is equal to 1 by 2 ut square").text, "h = (1/2)ut²");
+  assert.equal(read("h equals u t plus 1 by 2 g t square").text, "h = ut + (1/2)gt²");
+  assert.equal(read("s equals ut plus half at square").text, "s = ut + ½at²");
+  assert.equal(read("v square equals u square plus 2 as").text, "v² = u² + 2as");
+  assert.equal(read("area equals 22 by 7 into 7 into 7").text, "Area = 22/7 × 7 × 7");
+  // Real doubts still ask
+  assert.equal(read("x plus 1 over 2").kind, "ask");
+  assert.equal(read("b by 2 a").kind, "ask");
+  assert.equal(read("x is 4").kind, "words");
+});

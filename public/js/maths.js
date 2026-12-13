@@ -11,7 +11,7 @@
 //   readBack  words the seat speaks so the student can confirm
 import {
   OPERATORS, NUMBER_WORDS, SCALE_WORDS, SPECIAL_NUMBERS, PLUS_HALF, FRACTION_WORDS,
-  POINT_WORDS, NUMBER_AND, FILLERS, READ_BACK, QUESTIONS, UNITS, PER_WORDS, UNIT_NAMES, CONSTANTS, CAPITAL_WORDS,
+  POINT_WORDS, NUMBER_AND, FILLERS, READ_BACK, QUESTIONS, UNITS, PER_WORDS, UNIT_NAMES, CONSTANTS, CAPITAL_WORDS, TWO_LETTER_WORDS,
 } from "./maths-vocab.js";
 
 // Unicode has two ways to write some Hindi letters (ढ़ as one character or as ढ + dot).
@@ -31,6 +31,7 @@ const UNIT = keyed(UNITS);
 const PER = new Set(PER_WORDS.map(norm));
 const CONST = keyed(CONSTANTS);
 const CAPITAL = new Set(CAPITAL_WORDS.map(norm));
+const REAL_WORDS = new Set(TWO_LETTER_WORDS.map(norm));
 const PHRASES = [...Object.keys(OPS), ...Object.keys(FRACS), ...Object.keys(UNIT)];
 const LONGEST = Math.max(...PHRASES.map((p) => p.split(" ").length));
 
@@ -157,6 +158,10 @@ export function tokenize(text) {
       i += 1;
     } else if (SKIP.has(w)) {
       i += 1;
+    } else if (/^[a-z]{2}$/.test(w) && !REAL_WORDS.has(w)) {
+      // "ut" is how a speech engine writes "u t"
+      tokens.push({ k: "var", v: w[0] }, { k: "var", v: w[1] });
+      i += 1;
     } else {
       unknown.push(w);
       i += 1;
@@ -178,6 +183,7 @@ export function tokenize(text) {
 //   units    := after a power: unit (squared|cubed)? (unit | "per" unit (squared|cubed)?)*
 
 class Ask extends Error {}
+const isNumberFraction = (n) => n.t === "frac" && n.n.t === "num" && n.d.t === "num";
 
 const ATOM_START = new Set(["num", "var", "fraclit", "open", "root", "fracopen"]);
 const SIMPLE = new Set(["num", "var", "fraclit", "group", "root"]);
@@ -246,7 +252,8 @@ class Parser {
     if (last.t === "frac" && last.explicit) {
       /* "fraction ... end fraction" already said where it ends */
     } else if (last.t === "frac") this.choices.push(this.q.fractionThenSum(say(last.n), say(last.d), word, say(b)));
-    else if (first.t === "frac" && !first.explicit) this.choices.push(this.q.sumThenFraction(say(a), word, say(first.n), say(first.d)));
+    // "u t plus 1 by 2 g t square": a number fraction with letters after it is a coefficient, ½gt².
+    else if (first.t === "frac" && !first.explicit && !(isNumberFraction(first) && b.t === "imp")) this.choices.push(this.q.sumThenFraction(say(a), word, say(first.n), say(first.d)));
     // "x to the power n plus one": x^n + 1 or x^(n+1)? Squared and cubed are never in doubt.
     if (last.t === "pow" && last.spokenPower) {
       this.choices.push(this.q.powerThenSum(say(last.base), say(last.exp), word, say(b)));
@@ -265,7 +272,8 @@ class Parser {
         }
         // "over two a": is a in the bottom of the fraction, or multiplying the whole fraction?
         const last = rightmost(a);
-        if (last.t === "frac" && !last.explicit) {
+        // A fraction of two numbers (1/2, 22/7) is a number, so letters after it multiply it: no question.
+        if (last.t === "frac" && !last.explicit && !isNumberFraction(last)) {
           this.choices.push(this.q.fractionThenProduct(speak(last.n, this.lang), speak(last.d, this.lang), speak(b, this.lang)));
         }
         a = { t: "imp", a, b };

@@ -14,6 +14,8 @@ export const OPERATORS = {
   over: "fraction", // "a over b" is the fraction a/b
   by: "fraction", // "a by b" is the fraction a/b (Indian English)
   squared: "squared",
+  square: "squared", // PROPOSED: Indian English says "t square" for t²
+  cube: "cubed", // PROPOSED
   into: "times", // "thirty into half" is 30 × ½
   "root of": "root", // "root of ... end root" is √(...)
   "end root": "endroot",
@@ -244,3 +246,11 @@ export const THEREFORE_READ = { en: "therefore", hi: "अतः" };
 
 // Speech has no capital letters, so a capital is said, as in spelling: "capital V" is V. PROPOSED.
 export const CAPITAL_WORDS = ["capital", "कैपिटल"];
+
+// PROPOSED. A speech engine often glues two spoken letters into one word ("u t" becomes "ut").
+// An unknown two-letter word is read as two letters, unless it is one of these real words.
+export const TWO_LETTER_WORDS = [
+  // "at" and "as" are left out: in a maths line they are a t and a s (v² = u² + 2as).
+  "is", "it", "in", "on", "to", "of", "an", "be", "do", "if", "so", "up", "we", "he",
+  "me", "my", "no", "or", "us", "am", "go", "ok", "oh", "hi",
+];
