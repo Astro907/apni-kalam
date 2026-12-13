@@ -27,8 +27,9 @@ async function practice(e) {
   try {
     const { room, seat, key } = await api("/api/practice", { method: "POST", body: { paper: $("try-paper").value } });
     // One-key seat: the practice student is roll 1, so they only press Space, hear their seat, and press Space to start.
-    // Answers in English, except on the language papers, where the seat asks once.
-    const lang = ["hindi", "marathi", "kannada", "tamil"].includes($("try-paper").value) ? "" : "&lang=en";
+    // Papers set only in English answer in English. Every other paper asks the student which language,
+    // and a language paper (Hindi, English...) already fixes its own answer language.
+    const lang = ["cbse", "calculus"].includes($("try-paper").value) ? "&lang=en" : "";
     location.href = "exam.html#room=" + room + "&seat=" + seat + "&key=" + key + "&roll=1" + lang;
   } catch (err) {
     $("try-error").textContent = err.message;
@@ -39,6 +40,11 @@ async function practice(e) {
 $("try-student").addEventListener("click", practice);
 $("try-student-2").addEventListener("click", practice);
 $("try-student-3").addEventListener("click", practice);
+// Coming back with the Back button, Chrome restores this page as it was left: with the button
+// still disabled from the last click. Turn the buttons back on whenever the page is shown again.
+window.addEventListener("pageshow", () => {
+  for (const id of ["try-student", "try-student-2", "try-student-3"]) $(id).disabled = false;
+});
 
 // Header: transparent at the top, frosted once the page scrolls.
 const head = $("site-head");
