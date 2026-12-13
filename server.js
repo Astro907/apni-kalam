@@ -112,9 +112,11 @@ async function transcribeAudio(req) {
   if (audio.length < 1000) return { text: "" };
   try {
     // The question this student is answering, so the speech model expects its words.
-    const q = store.rooms[s.room].paper.questions.find((x) => x.id === s.current);
-    const prompt = q ? contextPrompt([questionText(q, s.paperLang), ...(q.given || []).map((g) => g.text)]) : "";
-    return { text: await transcribe(audio, header(req, "content-type"), s.lang, prompt) };
+    // No prompt: given the question text, Whisper returned pieces of the question on unclear audio,
+    // and those were written as the student's answer. Without it, it can only write what it hears.
+    const text = await transcribe(audio, header(req, "content-type"), s.lang, "");
+    if (process.env.STT_DEBUG) console.log("[stt] " + audio.length + " bytes -> " + JSON.stringify(text));
+    return { text };
   } catch (err) {
     console.error("Transcription failed:", err.message);
     throw new HttpError(502, "The speech service did not answer. Try again, or type.");

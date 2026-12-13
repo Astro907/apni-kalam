@@ -155,3 +155,11 @@ test("the speech model is told the question being answered", async () => {
   assert.equal(contextPrompt(["State Newton's first law of motion.", "", "h = 20 m"]), "State Newton's first law of motion. h = 20 m");
   assert.equal(contextPrompt(["x".repeat(2000)]).length, 800);
 });
+
+test("the question echoed back by the speech model is not written as the student's answer", async () => {
+  const { dropPromptEcho } = await import("../lib/stt.js");
+  const q = "Question 27. Find the zeroes of the quadratic polynomial x² − 5x − 6 and verify the relationship between the zeroes and the coefficients.";
+  assert.equal(dropPromptEcho("Find the zeroes of the quadratic polynomial x² – 5x – 6 and verify the relationship.", q), "");
+  assert.equal(dropPromptEcho("x square minus 6 x plus x minus 6 equals 0.", q), "x square minus 6 x plus x minus 6 equals 0.");
+  assert.equal(dropPromptEcho("The zeroes of the quadratic polynomial are 6 and minus 1.", q), "The zeroes of the quadratic polynomial are 6 and minus 1.");
+});
