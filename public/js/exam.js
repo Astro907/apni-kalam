@@ -6,7 +6,8 @@
 import { api, h, clock, spokenDuration, fill, loadSettings, saveSettings } from "./api.js";
 import { parse, formatDictation, endsSentence, mentionsStart, cleanSpeech } from "./commands.js";
 import { readSpelling, spellOut } from "./spelling.js";
-import { readWorkingLine, speakWorking } from "./working-line.js";
+import { readWorkingLine, readWorkingLines, speakWorking } from "./working-line.js";
+import { speakMathsText, showMathsText } from "./speak-maths.js";
 import { LANGUAGES, languageName, findLanguage } from "./languages.js";
 import { Speaker, BrowserEngine, ServerEngine, NoiseMonitor } from "./voice.js";
 import { TEXT, LABELS } from "./seat-text.js";
@@ -69,6 +70,11 @@ let candidate = null;
 let interimText = "";
 let lastHeardAt = 0;
 let silenceTimer = null;
+// The last line of working, as it was said, so a piece said after letting go of Space
+// ("... equals 2 pi", then "r squared by 360") can be joined back onto it.
+let lastSpoken = null;
+// A piece that starts with one of these carries on the line before it.
+const CARRY_ON = /^(by|upon|over|into|times|plus|minus|equals|is equal to|divided by|multiplied by|square|squared|cube|cubed|to the power|and|बटा|गुणा|धन|ऋण|बराबर)\b/i;
 let flow = false; // listening until Space is pressed again
 // After "replace line 2", "insert after line 2" or "spell", the next thing said is for that:
 // { type: "edit" | "insert", line } or { type: "spell" }. Any other command ends the wait.
@@ -330,10 +336,10 @@ function render() {
   $("q-number").textContent = fill(ST.questionOf, { n: q.number, total: view.questions.length });
   $("q-marks").textContent = q.marks ? fill(ST.marks, { m: q.marks }) : "";
   $("q-marks").hidden = !q.marks;
-  $("q-text").textContent = q.text;
+  $("q-text").textContent = showMathsText(q.text);
   $("q-text").lang = view.paperLang;
   // Given data on screen too, for low-vision students and the invigilator.
-  $("q-given").replaceChildren(...(q.given || []).map((g) => h("li", { lang: view.paperLang }, g.text)));
+  $("q-given").replaceChildren(...(q.given || []).map((g) => h("li", { lang: view.paperLang }, showMathsText(g.text))));
   $("q-given").hidden = !q.given?.length;
 
   $("q-nav").replaceChildren(
@@ -941,13 +947,33 @@ async function handleAnswer(raw, via) {
   if (!said) return say(T.notHeard);
   // Numerical working goes through the maths engine: written as maths, read back as maths, and
   // if the dictation could mean two things, it asks and writes nothing. Sentences stay sentences.
+  // One breath is often several steps, so each sentence becomes its own line. If one sentence is
+  // unclear, the lines before it are written, the app asks about it, and the student says it again.
   if (q.answerType === "numerical") {
-    const m = readWorkingLine(said, view.lang);
-    if (m.kind === "ask") return say(m.ask);
-    if (m.kind === "maths") {
-      if (await send({ type: "dictate", q: q.id, text: m.text, via })) say([T.written, answerPiece(m.readBack)], latestParagraph());
-      return;
+    const heard = [];
+    const lines = textLines(q);
+    const carry = lastSpoken && lastSpoken.q === q.id && lastSpoken.line === lines.length && CARRY_ON.test(said.trim());
+    let pieces = readWorkingLines(carry ? lastSpoken.said + " " + said : said, view.lang);
+    if (carry) {
+      const [first, ...rest] = pieces;
+      if (first.kind === "ask") return say([fill(T.askAbout || TEXT.en.askAbout, { said: first.said }), first.ask]);
+      const text = first.kind === "maths" ? first.text : formatDictation(first.said, view.lang, { startsSentence: true }).replace(/[.]?$/, ".");
+      if (!(await send({ type: "edit", q: q.id, line: lines.length, text, via }))) return;
+      heard.push(answerPiece(first.kind === "maths" ? first.readBack : text));
+      lastSpoken = { q: q.id, said: first.said, line: lines.length };
+      pieces = rest;
     }
+    for (const m of pieces) {
+      if (m.kind === "ask") {
+        return say([heard.length ? T.written : "", ...heard, fill(T.askAbout || TEXT.en.askAbout, { said: m.said }), m.ask, T.sayFromHere || TEXT.en.sayFromHere]);
+      }
+      const text = m.kind === "maths" ? m.text : formatDictation(m.said, view.lang, { startsSentence: true }).replace(/[.]?$/, ".");
+      if (!(await send({ type: "dictate", q: q.id, text, via }))) return;
+      heard.push(answerPiece(m.kind === "maths" ? m.readBack : text));
+      lastSpoken = { q: q.id, said: m.said, line: textLines(q).length };
+    }
+    if (heard.length) say([T.written, ...heard], latestParagraph());
+    return;
   }
   const text = formatDictation(said, view.lang, { startsSentence });
   const ok = await send({ type: "dictate", q: q.id, text, via });
@@ -1064,7 +1090,8 @@ function questionIntro(q) {
 
 // The question as read aloud: the student's language, or a language this computer can speak.
 function spokenQuestion(q) {
-  return { text: q.spoken || q.text, lang: view.readLang || view.paperLang };
+  // Printed maths (∫, x⁶, sin²θ, dy/dx) is read as words, not skipped.
+  return { text: speakMathsText(q.spoken || q.text), lang: view.readLang || view.paperLang };
 }
 
 function readQuestion() {
@@ -1076,7 +1103,7 @@ function readQuestion() {
 function readGiven(q) {
   if (!q.given?.length) return say(T.noGiven);
   const lang = view.readLang || view.paperLang;
-  return say([T.givenIntro, ...q.given.map((g) => ({ text: g.spoken || g.text, lang }))], $("q-card"));
+  return say([T.givenIntro, ...q.given.map((g) => ({ text: speakMathsText(g.spoken || g.text), lang }))], $("q-card"));
 }
 
 function goTo(i) {
@@ -1136,6 +1163,17 @@ async function run(command) {
       // "delete" removes the last line; "delete the last three lines" removes three.
       const lines = itemsOf(q).filter((item) => item.kind === "text");
       if (!lines.length) return say(T.nothingToDelete);
+      // One dictation can hold several sentences. "Delete last line" takes off only the last
+      // sentence; the earlier sentences of that dictation stay.
+      const last = lines[lines.length - 1].text;
+      const sentences = last.split(/(?<=[.?!।])\s+/).filter(Boolean); // "3.5" is not two sentences
+      if (!command.n && sentences.length > 1) {
+        const keep = sentences.slice(0, -1).join(" ").trim();
+        if (await send({ type: "edit", q: q.id, line: lines.length, text: keep })) say([T.deleted, answerPiece(sentences[sentences.length - 1].trim())]);
+        lastSpoken = null;
+        return;
+      }
+      lastSpoken = null;
       const want = Math.min(command.n || 1, lines.length);
       let done = 0;
       while (done < want && (await send({ type: "delete", q: q.id }))) done += 1;
