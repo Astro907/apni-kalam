@@ -32,6 +32,12 @@ let roomCode = (hash.get("room") || "").trim().toUpperCase();
 let seatNo = Number(hash.get("seat")) || null;
 // The seat's own key, from the link the invigilator opened. Without it this seat cannot log anyone in.
 let seatKey = (hash.get("key") || "").trim().toUpperCase();
+// One-key seats: when the invigilator's link already names the student (roll=, and lang= for the
+// answer language), the student only presses Space. The seat logs them in, says their seat and
+// roll number with the instructions, and the next press of Space starts the exam.
+const presetRoll = (hash.get("roll") || "").trim();
+const presetLang = (hash.get("lang") || "").trim() || null;
+let oneKey = false;
 
 let mode = "none"; // setup, ready, login, gate, intro, exam, done
 let uiLang = "en";
@@ -464,7 +470,9 @@ async function showReady(warning = "") {
   mode = "ready";
   $("ready-room").textContent = (info.practice ? "Practice room " : "Room ") + info.code + " · " + info.title;
   $("ready-title").textContent = info.practice ? "Your practice seat is ready" : "Seat " + seatNo + " is ready";
-  if (info.practice) {
+  if (presetRoll) {
+    $("ready-lede").replaceChildren("Put on headphones, then press ", h("strong", {}, "Space"), ", the long key at the bottom of the keyboard.");
+  } else if (info.practice) {
     $("ready-lede").replaceChildren(
       "Put on headphones, then press ",
       h("strong", {}, "Space"),
@@ -520,6 +528,7 @@ async function beginLogin() {
   loginStep = "roll";
   candidate = null;
   setTalk("roll");
+  if (presetRoll) return presetLogin();
   if (!engine) {
     $("typed-login-wrap").open = true;
     return say([T.welcome, T.noEngine]);
@@ -615,6 +624,28 @@ async function joinSeat() {
   }
 }
 
+// The link named the student: look them up and join, with no questions. If anything is missing
+// or wrong, fall back to the spoken login so the student is never stuck.
+async function presetLogin() {
+  try {
+    candidate = await api("/api/rooms/" + roomCode + "/lookup", {
+      method: "POST",
+      body: { spoken: presetRoll, typed: true, seat: seatNo, key: seatKey },
+    });
+  } catch (err) {
+    candidate = null;
+    return say([T.welcome, err.message, T.askRollAgain]);
+  }
+  oneKey = true;
+  candidate.lang = presetLang || candidate.lang || null;
+  if (!candidate.lang && !info.answerLang) {
+    loginStep = "lang";
+    setTalk("lang");
+    return say([T.welcome, T.askLang]);
+  }
+  joinSeat();
+}
+
 async function typedLogin(e) {
   e.preventDefault();
   $("typed-error").textContent = "";
@@ -660,7 +691,9 @@ async function enterSession() {
   show("talk");
   setTalk("intro");
   setStatus("ready");
+  if (oneKey) $("talk-title").textContent = ST.introStartSpace || TEXT.en.introStartSpace;
   say([
+    oneKey ? fill(T.seatInfo || TEXT.en.seatInfo, { seat: seatNo, roll: spell(candidate.roll) }) : "",
     fill(T.intro, {
       name: view.name ? " " + view.name : "",
       title: view.spokenTitle || view.title,
@@ -672,7 +705,7 @@ async function enterSession() {
     settings.handsFree ? T.introHowFree : T.introHow,
     view.lang !== uiLang && !view.langFromPaper ? fill(T.introAnswerLang, { lang: languageName(view.lang, uiLang) }) : "",
     ...notes,
-    T.introStart,
+    oneKey ? T.introStartSpace || TEXT.en.introStartSpace : T.introStart,
   ]);
 }
 
@@ -1314,6 +1347,12 @@ function bindKeys() {
       return;
     }
     if (!["login", "intro", "exam"].includes(mode)) return;
+    // A one-key seat: in the instructions, Space starts the exam.
+    if (space && mode === "intro" && oneKey) {
+      e.preventDefault();
+      if (!e.repeat) startExam();
+      return;
+    }
     if (space) {
       e.preventDefault();
       if (!e.repeat) spaceDown();
