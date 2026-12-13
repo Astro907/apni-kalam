@@ -26,7 +26,10 @@ async function practice(e) {
   button.disabled = true;
   try {
     const { room, seat, key } = await api("/api/practice", { method: "POST", body: { paper: $("try-paper").value } });
-    location.href = "exam.html#room=" + room + "&seat=" + seat + "&key=" + key;
+    // One-key seat: the practice student is roll 1, so they only press Space, hear their seat, and press Space to start.
+    // Answers in English, except on the language papers, where the seat asks once.
+    const lang = ["hindi", "marathi", "kannada", "tamil"].includes($("try-paper").value) ? "" : "&lang=en";
+    location.href = "exam.html#room=" + room + "&seat=" + seat + "&key=" + key + "&roll=1" + lang;
   } catch (err) {
     $("try-error").textContent = err.message;
     button.disabled = false;
