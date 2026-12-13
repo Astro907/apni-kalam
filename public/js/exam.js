@@ -711,8 +711,12 @@ async function enterSession() {
     settings.handsFree ? T.introHowFree : T.introHow,
     view.lang !== uiLang && !view.langFromPaper ? fill(T.introAnswerLang, { lang: languageName(view.lang, uiLang) }) : "",
     ...notes,
-    oneKey ? T.introStartSpace || TEXT.en.introStartSpace : T.introStart,
+    view.waitingForStart ? T.waitForStart : oneKey ? T.introStartSpace || TEXT.en.introStartSpace : T.introStart,
   ]);
+  if (view.waitingForStart) {
+    $("talk-title").textContent = ST.waitForStart.split(/[.।;]/)[0]; // the first sentence fits the heading
+    waitForInvigilator();
+  }
 }
 
 function handleIntro(text) {
@@ -724,8 +728,30 @@ function handleIntro(text) {
   return say(T.sayStart);
 }
 
+// A room the invigilator starts: the seat checks every 2 seconds, and the moment the exam starts
+// it says so and reads the first question. Nothing for the student to do but listen.
+let waitTimer = null;
+function waitForInvigilator() {
+  clearInterval(waitTimer);
+  waitTimer = setInterval(async () => {
+    if (mode !== "intro") return clearInterval(waitTimer);
+    try {
+      const next = await api("/api/me", { token });
+      if (!next.startedAt) return;
+      clearInterval(waitTimer);
+      setView(next);
+      openExam();
+      const q = currentQ();
+      say([T.examStartedNow, questionIntro(q), spokenQuestion(q)], $("q-card"));
+    } catch {
+      /* the next check tries again */
+    }
+  }, 2000);
+}
+
 async function startExam() {
   if (mode !== "intro") return;
+  if (view.waitingForStart) return say(T.waitForStart);
   mode = "starting";
   if (!(await send({ type: "start" }))) {
     mode = "intro";

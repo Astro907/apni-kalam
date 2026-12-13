@@ -28,6 +28,8 @@ export const TEXT = {
     introAnswerLang: "Answer in {lang}.",
     paperInLang: "This is the {lang} paper, so you will answer in {lang}.",
     introStart: "When you are ready, say start.",
+    waitForStart: "The invigilator will start the exam for everyone. Please wait; you will hear the first question as soon as it starts.",
+    examStartedNow: "The exam has started.",
     askAbout: "You said: {said}.",
     sayFromHere: "Say that step again, and anything after it.",
     seatInfo: "This is seat {seat}. Roll number {roll}.",
@@ -151,6 +153,8 @@ export const TEXT = {
     introAnswerLang: "उत्तर {lang} में दीजिए।",
     paperInLang: "यह {lang} का प्रश्न पत्र है, इसलिए उत्तर {lang} में दीजिए।",
     introStart: "तैयार हों तो शुरू बोलिए।",
+    waitForStart: "निरीक्षक सबके लिए परीक्षा शुरू करेंगे। कृपया प्रतीक्षा कीजिए; परीक्षा शुरू होते ही आपको पहला प्रश्न सुनाई देगा।",
+    examStartedNow: "परीक्षा शुरू हो गई है।",
     askAbout: "आपने कहा: {said}।",
     sayFromHere: "वह कदम फिर से बोलिए, और उसके बाद का भी।",
     seatInfo: "यह सीट {seat} है। रोल नंबर {roll}।",
@@ -275,6 +279,8 @@ export const TEXT = {
     introAnswerLang: "उत्तर {lang}मध्ये द्या.",
     paperInLang: "ही {lang} विषयाची प्रश्नपत्रिका आहे, म्हणून उत्तरे {lang}मध्ये द्या.",
     introStart: "तयार असाल तर सुरू करा म्हणा.",
+    waitForStart: "पर्यवेक्षक सर्वांसाठी परीक्षा सुरू करतील. कृपया थांबा; परीक्षा सुरू होताच तुम्हाला पहिला प्रश्न ऐकू येईल.", // machine translation, not native-checked
+    examStartedNow: "परीक्षा सुरू झाली आहे.", // machine translation, not native-checked
     askAbout: "तुम्ही म्हणालात: {said}.", // machine translation, not native-checked
     sayFromHere: "ती पायरी पुन्हा सांगा, आणि त्यानंतरचेही.", // machine translation, not native-checked
     seatInfo: "तुमची सीट {seat} आहे. रोल नंबर {roll}.", // machine translation, not native-checked
@@ -401,6 +407,8 @@ export const TEXT = {
     introAnswerLang: "ಉತ್ತರದ ಭಾಷೆ: {lang}.",
     paperInLang: "ಇದು {lang} ಪ್ರಶ್ನೆಪತ್ರಿಕೆ, ಹಾಗಾಗಿ ನೀವು {lang} ಭಾಷೆಯಲ್ಲಿ ಉತ್ತರಿಸಬೇಕು.",
     introStart: "ಸಿದ್ಧರಾದಾಗ ಶುರು ಮಾಡಿ ಎಂದು ಹೇಳಿ.",
+    waitForStart: "ಮೇಲ್ವಿಚಾರಕರು ಎಲ್ಲರಿಗೂ ಪರೀಕ್ಷೆಯನ್ನು ಪ್ರಾರಂಭಿಸುತ್ತಾರೆ. ದಯವಿಟ್ಟು ಕಾಯಿರಿ; ಪರೀಕ್ಷೆ ಪ್ರಾರಂಭವಾದ ತಕ್ಷಣ ಮೊದಲ ಪ್ರಶ್ನೆ ಕೇಳಿಸುತ್ತದೆ.", // machine translation, not native-checked
+    examStartedNow: "ಪರೀಕ್ಷೆ ಪ್ರಾರಂಭವಾಗಿದೆ.", // machine translation, not native-checked
     askAbout: "ನೀವು ಹೇಳಿದ್ದು: {said}.", // machine translation, not native-checked
     sayFromHere: "ಆ ಹಂತವನ್ನು ಮತ್ತೆ ಹೇಳಿ, ಮತ್ತು ಅದರ ನಂತರದ್ದನ್ನೂ.", // machine translation, not native-checked
     seatInfo: "ಇದು ಆಸನ {seat}. ರೋಲ್ ಸಂಖ್ಯೆ {roll}.", // machine translation, not native-checked
@@ -527,6 +535,8 @@ export const TEXT = {
     introAnswerLang: "பதில் மொழி: {lang}.",
     paperInLang: "இது {lang} வினாத்தாள், எனவே {lang} மொழியில் பதில் சொல்லுங்கள்.",
     introStart: "தயாரானதும் தொடங்கு என்று சொல்லுங்கள்.",
+    waitForStart: "கண்காணிப்பாளர் அனைவருக்கும் தேர்வைத் தொடங்குவார். தயவுசெய்து காத்திருங்கள்; தேர்வு தொடங்கியதும் முதல் கேள்வி கேட்கும்.", // machine translation, not native-checked
+    examStartedNow: "தேர்வு தொடங்கிவிட்டது.", // machine translation, not native-checked
     askAbout: "நீங்கள் சொன்னது: {said}.", // machine translation, not native-checked
     sayFromHere: "அந்தப் படியை மீண்டும் சொல்லுங்கள், அதற்குப் பின் உள்ளதையும்.", // machine translation, not native-checked
     seatInfo: "இது இருக்கை {seat}. பதிவு எண் {roll}.", // machine translation, not native-checked

@@ -69,6 +69,18 @@ function ago(iso, serverNow) {
   return Math.floor(s / 60) + " min " + (s % 60) + " s ago";
 }
 
+async function startRoom() {
+  $("start-room").disabled = true;
+  try {
+    await api("/api/rooms/" + code + "/start", { method: "POST", pin });
+    refresh();
+  } catch (err) {
+    $("updated").textContent = err.message;
+  } finally {
+    $("start-room").disabled = false;
+  }
+}
+
 async function attend(seat) {
   try {
     await api("/api/rooms/" + code + "/seats/" + seat + "/ack", { method: "POST", pin });
@@ -199,6 +211,17 @@ function render(view) {
     h("span", { class: "chip" }, "Instructions: " + languageName(view.uiLang))
   );
 
+  // The invigilator starts the exam: every seat waits until then, and all end at the same time.
+  $("start-box").hidden = !view.together;
+  if (view.together) {
+    const time = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const ready = view.seats.filter((s) => s.status === "joined").length;
+    $("start-room").hidden = Boolean(view.startedAt);
+    $("start-status").textContent = view.startedAt
+      ? "Started at " + time(view.startedAt) + ". Every seat ends at " + time(view.endsAt) + "."
+      : ready + (ready === 1 ? " seat is" : " seats are") + " waiting at the instructions. Press Start when every student is seated.";
+  }
+
   if (isNew && !render.pinShown) {
     render.pinShown = true;
     $("pin-value").textContent = pin;
@@ -255,3 +278,5 @@ $("chime").addEventListener("change", () => {
 });
 
 refresh();
+
+$("start-room").addEventListener("click", startRoom);

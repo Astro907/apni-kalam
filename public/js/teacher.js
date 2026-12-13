@@ -108,6 +108,7 @@ $("room-form").addEventListener("submit", async (e) => {
     languagePaper: own && $("f-language-paper").checked,
     demo: own ? "" : $("f-demo").value,
     rosterText: $("f-roster").value,
+    together: $("f-together").checked,
   };
   const button = $("create");
   button.disabled = true;

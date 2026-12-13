@@ -185,6 +185,8 @@ const routes = [
     run: (req, m) => store.scriptView(store.sessionAtSeat(roomOf(req, m[1]), Number(m[2]))),
   },
   { method: "GET", pattern: /^\/api\/rooms\/([A-Za-z0-9]{6})\/scripts$/, run: (req, m) => store.allScripts(roomOf(req, m[1])) },
+  // The invigilator starts the exam for every seat in the room at once.
+  { method: "POST", pattern: /^\/api\/rooms\/([A-Za-z0-9]{6})\/start$/, run: (req, m) => store.startRoom(roomOf(req, m[1])) },
   // The invigilator's links for seats from..to, each carrying that seat's key.
   {
     method: "GET",
