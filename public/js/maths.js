@@ -40,6 +40,8 @@ const LONGEST = Math.max(...PHRASES.map((p) => p.split(" ").length));
 // Splits symbols away from words ("1/2" -> "1 / 2", "x²" -> "x squared"), but keeps decimals ("3.5").
 function words(text) {
   return norm(text)
+    // Speech engines hear "limit x tends to" as "limit extends to". Only right after "limit".
+    .replace(/\b(limit|lim)\s+extends\s+to\b/g, "$1 x tends to")
     .replace(/²/g, " squared ")
     .replace(/³/g, " cubed ")
     .replace(/π/g, " π ")

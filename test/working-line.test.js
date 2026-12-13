@@ -127,3 +127,7 @@ test("\"raised to\" is a power and a bare \"bracket\" opens then closes", () => 
   // An integral with no "d x" asks where it ends, instead of turning into words.
   assert.equal(readWorkingLines("Integral 4x raised to 6 minus 2x cube.", "en")[0].kind, "ask");
 });
+
+test("\"limit extends to\" is the speech engine mishearing \"limit x tends to\"", () => {
+  assert.equal(readWorkingLines("Limit extends to 0 bracket sin 3x close bracket upon x.", "en")[0].text, "lim(x→0) ((sin 3x)/x)");
+});
