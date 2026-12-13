@@ -131,13 +131,13 @@ export const READ_BACK = {
     group: (x) => "open bracket, " + x + ", close bracket",
     negative: (x) => "minus " + x,
     half: "half", quarter: "one quarter", threeQuarters: "three quarters",
-    per: "per",
+    per: "per", pi: "pi",
   },
   hi: {
     plus: "जमा", minus: "घटा", times: "गुणा", divide: "भाग", equals: "बराबर",
     fraction: (n, d) => n + " बटा " + d,
     longFraction: (n, d) => "भिन्न, " + n + ", बटा, " + d + ", भिन्न समाप्त",
-    per: "प्रति",
+    per: "प्रति", pi: "पाई",
     squared: (b) => b + " का वर्ग", cubed: (b) => b + " का घन", power: (b, e) => b + " की घात " + e,
     root: (x) => "वर्गमूल, " + x + ", वर्गमूल समाप्त",
     group: (x) => "कोष्ठक खोलो, " + x + ", कोष्ठक बंद",
@@ -195,6 +195,10 @@ export const UNITS = {
   millimetre: "mm", millimetres: "mm", millimeter: "mm", millimeters: "mm",
   "square metre": "m²", "square metres": "m²", "square meter": "m²", "square meters": "m²",
   "cubic metre": "m³", "cubic metres": "m³", "cubic meter": "m³", "cubic meters": "m³",
+  "square centimetre": "cm²", "square centimetres": "cm²", "square centimeter": "cm²", "square centimeters": "cm²",
+  "cubic centimetre": "cm³", "cubic centimetres": "cm³", "cubic centimeter": "cm³", "cubic centimeters": "cm³",
+  // The symbols a speech engine may write instead of the word. Two letters or more, so never a variable.
+  cm: "cm", km: "km", mm: "mm", kg: "kg",
   mile: "mi", miles: "mi",
   second: "s", seconds: "s", minute: "min", minutes: "min", hour: "h", hours: "h",
   gram: "g", grams: "g", kilogram: "kg", kilograms: "kg",
@@ -202,7 +206,7 @@ export const UNITS = {
   volt: "V", volts: "V", ampere: "A", amperes: "A", amp: "A", amps: "A", ohm: "Ω", ohms: "Ω",
   hertz: "Hz", pascal: "Pa", pascals: "Pa", kelvin: "K", litre: "L", litres: "L", liter: "L", liters: "L",
   "degree celsius": "°C", "degrees celsius": "°C",
-  "मीटर": "m", "किलोमीटर": "km", "सेंटीमीटर": "cm", "मिलीमीटर": "mm", "वर्ग मीटर": "m²", "घन मीटर": "m³",
+  "मीटर": "m", "किलोमीटर": "km", "सेंटीमीटर": "cm", "मिलीमीटर": "mm", "वर्ग मीटर": "m²", "घन मीटर": "m³", "वर्ग सेंटीमीटर": "cm²", "घन सेंटीमीटर": "cm³",
   "सेकंड": "s", "मिनट": "min", "घंटा": "h", "घंटे": "h", "ग्राम": "g", "किलोग्राम": "kg",
   "न्यूटन": "N", "जूल": "J", "वाट": "W", "वोल्ट": "V", "एम्पियर": "A", "ओम": "Ω", "लीटर": "L",
   "डिग्री सेल्सियस": "°C",
@@ -212,7 +216,7 @@ export const PER_WORDS = ["per", "प्रति"];
 // How each unit symbol is read back. PROPOSED.
 export const UNIT_NAMES = {
   m: { en: "metres", hi: "मीटर" }, km: { en: "kilometres", hi: "किलोमीटर" }, cm: { en: "centimetres", hi: "सेंटीमीटर" },
-  mm: { en: "millimetres", hi: "मिलीमीटर" }, "m²": { en: "square metres", hi: "वर्ग मीटर" }, "m³": { en: "cubic metres", hi: "घन मीटर" },
+  mm: { en: "millimetres", hi: "मिलीमीटर" }, "cm²": { en: "square centimetres", hi: "वर्ग सेंटीमीटर" }, "cm³": { en: "cubic centimetres", hi: "घन सेंटीमीटर" }, "m²": { en: "square metres", hi: "वर्ग मीटर" }, "m³": { en: "cubic metres", hi: "घन मीटर" },
   mi: { en: "miles", hi: "मील" }, s: { en: "seconds", hi: "सेकंड" }, min: { en: "minutes", hi: "मिनट" }, h: { en: "hours", hi: "घंटे" },
   g: { en: "grams", hi: "ग्राम" }, kg: { en: "kilograms", hi: "किलोग्राम" }, N: { en: "newtons", hi: "न्यूटन" },
   J: { en: "joules", hi: "जूल" }, W: { en: "watts", hi: "वाट" }, V: { en: "volts", hi: "वोल्ट" }, A: { en: "amperes", hi: "एम्पियर" },
@@ -223,3 +227,14 @@ export const UNIT_NAMES = {
 for (const name of Object.values(UNIT_NAMES)) {
   name.one = /^(hertz|kelvin)$/.test(name.en) ? name.en : name.en.replace(/^degrees/, "degree").replace(/s$/, "");
 }
+
+// Named constants, written as their symbol and treated like a letter. PROPOSED.
+export const CONSTANTS = { pi: "π", "π": "π", "पाई": "π" };
+
+// A line of working (working-line.js). PROPOSED.
+// Said at the start of a line, these become the "therefore" sign ∴.
+export const THEREFORE = ["therefore", "hence", "thus", "so", "अतः", "इसलिए", "तो"];
+// These join two answers on one line: "x equals 2 or x equals 3".
+export const OR_WORDS = ["or", "या"];
+export const OR_READ = { en: "or", hi: "या" };
+export const THEREFORE_READ = { en: "therefore", hi: "अतः" };

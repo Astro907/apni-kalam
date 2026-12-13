@@ -6,6 +6,7 @@
 import { api, h, clock, spokenDuration, fill, loadSettings, saveSettings } from "./api.js";
 import { parse, formatDictation, endsSentence, mentionsStart, cleanSpeech } from "./commands.js";
 import { readSpelling, spellOut } from "./spelling.js";
+import { readWorkingLine, speakWorking } from "./working-line.js";
 import { LANGUAGES, languageName, findLanguage } from "./languages.js";
 import { Speaker, BrowserEngine, ServerEngine, NoiseMonitor } from "./voice.js";
 import { TEXT, LABELS } from "./seat-text.js";
@@ -84,6 +85,8 @@ const answerPiece = (text) => {
   const lang = view ? view.lang : uiLang;
   return speaker && !speaker.hasVoice(lang) ? wordsLabel(countWords(text)) : { text, lang };
 };
+// A line of a numerical answer is read the way it was dictated ("x squared minus 5 x"), not as symbols.
+const linePiece = (q, text) => answerPiece(q && q.answerType === "numerical" ? speakWorking(text, view.lang) : text);
 // "R103" is read as "R 1 0 3", the way a person would check it.
 const spell = (value) => String(value).replace(/[^A-Za-z0-9]/g, "").split("").join(" ");
 const spellCode = (code) => String(code).split("-").map(spell).join(", ");
@@ -903,6 +906,16 @@ async function handleAnswer(raw, via) {
     !previous || endsSentence(previous) || (items.length > 0 && items[items.length - 1].kind === "para");
   const said = via === "typed" ? parsed.text : cleanSpeech(parsed.text, view.lang);
   if (!said) return say(T.notHeard);
+  // Numerical working goes through the maths engine: written as maths, read back as maths, and
+  // if the dictation could mean two things, it asks and writes nothing. Sentences stay sentences.
+  if (q.answerType === "numerical") {
+    const m = readWorkingLine(said, view.lang);
+    if (m.kind === "ask") return say(m.ask);
+    if (m.kind === "maths") {
+      if (await send({ type: "dictate", q: q.id, text: m.text, via })) say([T.written, answerPiece(m.readBack)], latestParagraph());
+      return;
+    }
+  }
   const text = formatDictation(said, view.lang, { startsSentence });
   const ok = await send({ type: "dictate", q: q.id, text, via });
   if (ok && settings.readBack) say([T.written, answerPiece(text)], latestParagraph());
@@ -942,10 +955,19 @@ async function handleAwaited(raw, via) {
   awaiting = null;
   const lines = textLines(q);
   const previous = lines[(wanted.type === "edit" ? wanted.line - 1 : wanted.line) - 1];
-  const text = formatDictation(said, view.lang, { startsSentence: !previous || endsSentence(previous) });
+  let text = null;
+  if (q.answerType === "numerical") {
+    const m = readWorkingLine(said, view.lang);
+    if (m.kind === "ask") {
+      awaiting = wanted; // still waiting for this line
+      return say(m.ask);
+    }
+    if (m.kind === "maths") text = m.text;
+  }
+  text ??= formatDictation(said, view.lang, { startsSentence: !previous || endsSentence(previous) });
   const n = wanted.type === "edit" ? wanted.line : wanted.line + 1;
   if (await send({ type: wanted.type, q: q.id, line: wanted.line, text, via })) {
-    say([fill(wanted.type === "edit" ? T.lineReplaced : T.lineAdded, { n }), answerPiece(text)], lineElement(q, n));
+    say([fill(wanted.type === "edit" ? T.lineReplaced : T.lineAdded, { n }), linePiece(q, text)], lineElement(q, n));
   }
 }
 
@@ -976,13 +998,13 @@ async function lineCommand(q, { action, line, said }) {
   const text = lines[line - 1];
   switch (action) {
     case "read":
-      return say([fill(T.lineSays, { n: line }), answerPiece(text)], lineElement(q, line));
+      return say([fill(T.lineSays, { n: line }), linePiece(q, text)], lineElement(q, line));
     case "remove":
-      if (await send({ type: "remove", q: q.id, line })) say([fill(T.lineRemoved, { n: line }), answerPiece(text)]);
+      if (await send({ type: "remove", q: q.id, line })) say([fill(T.lineRemoved, { n: line }), linePiece(q, text)]);
       return;
     case "replace":
       awaiting = { type: "edit", line };
-      return say([fill(T.lineSays, { n: line }), answerPiece(text), T.sayNewLine], lineElement(q, line));
+      return say([fill(T.lineSays, { n: line }), linePiece(q, text), T.sayNewLine], lineElement(q, line));
     case "insert":
       awaiting = { type: "insert", line };
       return say(T.sayInsertLine);
@@ -1065,7 +1087,7 @@ async function run(command) {
       // Numerical working is read with its line numbers, so the student knows which line to fix.
       const steps = q.answerType === "numerical";
       const paras = paragraphs(itemsOf(q), steps);
-      const pieces = steps ? paras.flatMap((p, i) => [fill(T.lineN, { n: i + 1 }), answerPiece(p)]) : paras.map(answerPiece);
+      const pieces = steps ? paras.flatMap((p, i) => [fill(T.lineN, { n: i + 1 }), linePiece(q, p)]) : paras.map(answerPiece);
       return say(paras.length ? [T.yourAnswer, ...pieces] : T.nothingWritten, $("answer-card"));
     }
     case "line":
@@ -1075,7 +1097,7 @@ async function run(command) {
       return say(T.spellNow);
     case "last": {
       const text = lastText(itemsOf(q));
-      return say(text ? answerPiece(text) : T.nothingWritten, latestParagraph());
+      return say(text ? linePiece(q, text) : T.nothingWritten, latestParagraph());
     }
     case "delete": {
       // "delete" removes the last line; "delete the last three lines" removes three.
@@ -1084,7 +1106,7 @@ async function run(command) {
       const want = Math.min(command.n || 1, lines.length);
       let done = 0;
       while (done < want && (await send({ type: "delete", q: q.id }))) done += 1;
-      if (done === 1) say([T.deleted, answerPiece(lines[lines.length - 1].text)]);
+      if (done === 1) say([T.deleted, linePiece(q, lines[lines.length - 1].text)]);
       else if (done > 1) say(fill(T.deletedLines, { n: done }));
       return;
     }

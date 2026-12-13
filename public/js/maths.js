@@ -11,7 +11,7 @@
 //   readBack  words the seat speaks so the student can confirm
 import {
   OPERATORS, NUMBER_WORDS, SCALE_WORDS, SPECIAL_NUMBERS, PLUS_HALF, FRACTION_WORDS,
-  POINT_WORDS, NUMBER_AND, FILLERS, READ_BACK, QUESTIONS, UNITS, PER_WORDS, UNIT_NAMES,
+  POINT_WORDS, NUMBER_AND, FILLERS, READ_BACK, QUESTIONS, UNITS, PER_WORDS, UNIT_NAMES, CONSTANTS,
 } from "./maths-vocab.js";
 
 // Unicode has two ways to write some Hindi letters (ढ़ as one character or as ढ + dot).
@@ -29,6 +29,7 @@ const AND = new Set(NUMBER_AND.map(norm));
 const SKIP = new Set(FILLERS.map(norm));
 const UNIT = keyed(UNITS);
 const PER = new Set(PER_WORDS.map(norm));
+const CONST = keyed(CONSTANTS);
 const PHRASES = [...Object.keys(OPS), ...Object.keys(FRACS), ...Object.keys(UNIT)];
 const LONGEST = Math.max(...PHRASES.map((p) => p.split(" ").length));
 
@@ -39,7 +40,9 @@ function words(text) {
   return norm(text)
     .replace(/²/g, " squared ")
     .replace(/³/g, " cubed ")
+    .replace(/π/g, " π ")
     .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966))
+    .replace(/(\d)([a-z])(?![a-z])/g, "$1 $2") // a speech engine writes "2x"; the student said 2 x
     .replace(/([+\-−×*÷/=^()√])/g, " $1 ")
     .replace(/(\d)\.(?=\d)/g, "$1\u0000") // protect decimal points
     .replace(/[.,?!;:।]/g, " ")
@@ -142,6 +145,9 @@ export function tokenize(text) {
       const n = readNumber(ws, i);
       tokens.push({ k: "num", v: n.value });
       i += n.used;
+    } else if (CONST[w] !== undefined) {
+      tokens.push({ k: "var", v: CONST[w] });
+      i += 1;
     } else if (/^[a-z]$/.test(w)) {
       tokens.push({ k: "var", v: w });
       i += 1;
@@ -428,8 +434,9 @@ export function speak(n, lang = "en") {
   const s = (x) => speak(x, lang);
   switch (n.t) {
     case "num":
-    case "var":
       return n.v;
+    case "var":
+      return n.v === "π" ? R.pi : n.v;
     case "fraclit": {
       const key = n.n + "/" + n.d;
       return key === "1/2" ? R.half : key === "1/4" ? R.quarter : key === "3/4" ? R.threeQuarters : R.fraction(n.n, n.d);
